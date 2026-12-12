@@ -8,7 +8,7 @@ import unicodedata
 from uuid import uuid4
 
 DATABASE = Path(__file__).resolve().parents[2] / "data" / "business.sqlite"
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 class MissingOrganization(Exception):
@@ -82,7 +82,21 @@ def _migrate(db):
             plan TEXT NOT NULL,
             UNIQUE (assessment_id, revision)
         )""")
-        db.execute("PRAGMA user_version = 3")
+        version = 3
+    if version == 3:
+        db.execute("""CREATE TABLE alert_preferences (
+            organization_id TEXT PRIMARY KEY NOT NULL REFERENCES organizations(organization_id),
+            assessment_saved INTEGER NOT NULL CHECK(assessment_saved IN (0,1)),
+            relevant_findings INTEGER NOT NULL CHECK(relevant_findings IN (0,1))
+        )""")
+        # One inbox item even when both triggers apply. Ownership is inherited.
+        db.execute("""CREATE TABLE alerts (
+            assessment_id TEXT PRIMARY KEY NOT NULL REFERENCES assessments(assessment_id),
+            created_at TEXT NOT NULL, read_at TEXT,
+            assessment_saved INTEGER NOT NULL CHECK(assessment_saved IN (0,1)),
+            findings TEXT NOT NULL
+        )""")
+        db.execute("PRAGMA user_version = 4")
     elif version != SCHEMA_VERSION:
         raise sqlite3.DatabaseError("Unknown business schema version")
 
@@ -137,30 +151,60 @@ def save_assessment(owner, assessment):
                    (str(assessment.assessment_id), org_id, assessment.profile_revision,
                     assessment.assessed_at.isoformat(timespec="microseconds"),
                     assessment.prediction_reference, payload))
+        preferences = _preferences(db, org_id)
+        relevant = [f.dependency for f in assessment.business_assessment.findings
+                    if preferences["relevant_findings"] and f.level == "potential_relevance"]
+        if preferences["assessment_saved"] or relevant:
+            db.execute("""INSERT INTO alerts (assessment_id, created_at, assessment_saved, findings)
+                          VALUES (?, ?, ?, ?)""",
+                       (str(assessment.assessment_id), datetime.now(timezone.utc).isoformat(),
+                        preferences["assessment_saved"], json.dumps(list(dict.fromkeys(relevant)))))
+
+
+_SNAPSHOT = """SELECT a.assessment_id, a.assessed_at, a.profile_revision, a.prediction_reference,
+                      a.organization_id, o.profile_id, a.payload, p.payload AS profile"""
+_SNAPSHOT_SCOPE = """ FROM assessments a JOIN organizations o ON o.organization_id=a.organization_id
+                      JOIN profile_revisions p ON p.organization_id=a.organization_id AND p.revision=a.profile_revision
+                      WHERE o.owner_hash=? AND a.organization_id=?"""
+_NEWEST = " ORDER BY a.assessed_at DESC, a.rowid DESC"
+
+
+def _unpack(row):
+    result = dict(row)
+    result["business_context"] = json.loads(result.pop("profile"))
+    payload = json.loads(result.pop("payload"))
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid assessment payload")
+    return payload | result
 
 
 def read_assessment(owner, org_id, assessment_id=None):
     with _connection() as db:
-        sql = """SELECT a.assessment_id, a.organization_id, o.profile_id, a.profile_revision,
-                        a.assessed_at, a.prediction_reference, a.payload, p.payload AS profile
-                 FROM assessments a
-                 JOIN organizations o ON o.organization_id = a.organization_id
-                 JOIN profile_revisions p ON p.organization_id = a.organization_id
-                       AND p.revision = a.profile_revision
-                 WHERE o.owner_hash = ? AND a.organization_id = ?"""
+        sql = _SNAPSHOT + _SNAPSHOT_SCOPE
         params = [owner, org_id]
         if assessment_id is not None:
             sql += " AND a.assessment_id = ?"
             params.append(assessment_id)
-        row = db.execute(sql + " ORDER BY a.assessed_at DESC, a.rowid DESC LIMIT 1", params).fetchone()
+        row = db.execute(sql + _NEWEST + " LIMIT 1", params).fetchone()
         if row is None:
             raise MissingAssessment()
-        result = dict(row)
-        result["business_context"] = json.loads(result.pop("profile"))
-        payload = json.loads(result.pop("payload"))
-        if not isinstance(payload, dict):
-            raise ValueError("Invalid assessment payload")
-        return payload | result
+        return _unpack(row)
+
+
+def report_metadata(owner, org_id, assessment_id):
+    """One owner-scoped lookup for polling. No private profile, evidence or model plan."""
+    with _connection() as db:
+        row = db.execute("""
+            SELECT r.report_id, r.assessment_id, r.revision, r.report_generated_at, r.generation_status,
+                   r.provider, r.model, r.attempts, r.error_code, r.format_version
+              FROM assessments a JOIN organizations o USING(organization_id)
+              LEFT JOIN reports r USING(assessment_id)
+             WHERE o.owner_hash=? AND a.organization_id=? AND a.assessment_id=?
+             ORDER BY r.revision DESC LIMIT 1
+        """, (owner, org_id, assessment_id)).fetchone()
+        if row is None:
+            raise MissingAssessment()
+        return dict(row) if row["report_id"] else None
 
 
 def _report_query(db, owner, org_id, assessment_id, report_id=None):
@@ -241,3 +285,63 @@ def save(owner, profile, org_id=None, revision=None):
         db.execute("""INSERT INTO profile_revisions (organization_id, revision, updated_at, payload)
                       VALUES (?, ?, ?, ?)""", (org_id, version, stamp, profile.model_dump_json()))
         return _read(db, owner, org_id)
+
+
+def _check_owner(db, owner, org_id):
+    if not db.execute("SELECT 1 FROM organizations WHERE owner_hash=? AND organization_id=?",
+                      (owner, org_id)).fetchone():
+        raise MissingOrganization()
+
+
+def history(owner, org_id, offset, limit):
+    """Batch the same immutable snapshots used for detail and report retrieval."""
+    status = """, (SELECT generation_status FROM reports r WHERE r.assessment_id=a.assessment_id
+                   ORDER BY r.revision DESC LIMIT 1) report_status"""
+    with _connection() as db:
+        _check_owner(db, owner, org_id)
+        rows = db.execute(_SNAPSHOT + status + _SNAPSHOT_SCOPE + _NEWEST + " LIMIT ? OFFSET ?",
+                          (owner, org_id, limit + 1, offset))
+        return [_unpack(row) for row in rows]
+
+
+def _preferences(db, org_id):
+    row = db.execute("SELECT * FROM alert_preferences WHERE organization_id=?", (org_id,)).fetchone()
+    return {k: bool(row and row[k]) for k in ("assessment_saved", "relevant_findings")}
+
+
+def set_preferences(owner, org_id, settings):
+    with _connection(write=True) as db:
+        _check_owner(db, owner, org_id)
+        db.execute("""INSERT INTO alert_preferences VALUES (?, ?, ?)
+                      ON CONFLICT(organization_id) DO UPDATE SET
+                      assessment_saved=excluded.assessment_saved, relevant_findings=excluded.relevant_findings""",
+                   (org_id, settings.assessment_saved, settings.relevant_findings))
+        return _preferences(db, org_id)
+
+
+def inbox(owner, org_id, offset, limit):
+    with _connection() as db:
+        _check_owner(db, owner, org_id)
+        rows = db.execute("""
+            SELECT n.*, a.prediction_reference, a.assessed_at
+              FROM alerts n JOIN assessments a USING(assessment_id)
+             WHERE a.organization_id=? ORDER BY n.created_at DESC,n.rowid DESC LIMIT ? OFFSET ?
+        """, (org_id, limit + 1, offset)).fetchall()
+        items = [dict(row) | {"findings": json.loads(row["findings"]),
+                              "assessment_saved": bool(row["assessment_saved"])} for row in rows[:limit]]
+        return {"organization_id": org_id, "preferences": _preferences(db, org_id),
+                "items": items, "more": len(rows) > limit}
+
+
+def set_read(owner, org_id, assessment_id, read):
+    with _connection(write=True) as db:
+        _check_owner(db, owner, org_id)
+        row = db.execute("""UPDATE alerts SET read_at=CASE WHEN ? THEN COALESCE(read_at, ?) END
+                            WHERE assessment_id=? AND EXISTS (
+                                SELECT 1 FROM assessments a WHERE a.assessment_id=alerts.assessment_id
+                                AND a.organization_id=?)
+                            RETURNING assessment_id,read_at""",
+                         (read, datetime.now(timezone.utc).isoformat(), assessment_id, org_id)).fetchone()
+        if not row:
+            raise MissingAssessment()
+        return dict(row)

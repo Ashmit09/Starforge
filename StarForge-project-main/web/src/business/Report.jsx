@@ -43,12 +43,13 @@ function Chapters({assessment:a, report:r}) {
   </div>
 }
 
-export default function Report({assessment:a}) {
+export default function Report({assessment:a,example}) {
   const [request,setRequest] = useState({action:'status'})
-  const [phase,setPhase] = useState('loading')
-  const [report,setReport] = useState(null)
+  const [phase,setPhase] = useState(example?'ready':'loading')
+  const [report,setReport] = useState(example || null)
   const [error,setError] = useState('')
   useEffect(()=>{
+    if (example) return
     const controller = new AbortController()
     let timer
     const signal = AbortSignal.any([controller.signal,AbortSignal.timeout(150000)])
@@ -85,7 +86,7 @@ export default function Report({assessment:a}) {
     }
     run(request.action)
     return ()=>{clearTimeout(timer);controller.abort()}
-  },[a,request])
+  },[a,request,example])
 
   function start(action) {
     setError('')
@@ -96,7 +97,7 @@ export default function Report({assessment:a}) {
   return <section className="bd-panel bd-document">
     <div className="bd-line">
       <h2><FileText/>Intelligence report</h2>
-      {phase==='ready' && <button className="bd-button" onClick={()=>start('regenerate')}><RefreshCw size={15}/>Regenerate report</button>}
+      {!example && phase==='ready' && <button className="bd-button" onClick={()=>start('regenerate')}><RefreshCw size={15}/>Regenerate report</button>}
     </div>
     {phase==='loading' && <p role="status">Checking for a saved report…</p>}
     {phase==='generating' && <p className="bd-note" role="status">Generating report… The saved assessment will stay unchanged.</p>}

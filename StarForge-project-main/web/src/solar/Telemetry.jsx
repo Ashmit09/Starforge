@@ -1,14 +1,16 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { ChevronDown, Clock3 } from 'lucide-react'
+import { describeBulletin, feedState } from './bulletinData'
 import { fluxClass, utc, useApi } from '../api'
 import { status, trace } from './telemetryData'
 import './telemetry.css'
 
-export function Source({ meta, error, label, date = true }) {
+export function Source({ meta, error, label, date = true, showStatus = true }) {
   const state = status(meta,error)
   return <span className="source-line" data-status={state}>
     {meta?.url ? <a href={meta.url} target="_blank" rel="noreferrer">{label} ↗</a> : label}
     {date && meta?.observed && <> · <time dateTime={meta.observed}>{meta.date_only ? meta.observed.slice(0,10)+' UTC' : utc(meta.observed)}</time></>}
-    {' · '}{state}
+    {showStatus && ' · '+state}
     {meta?.fetched_at && <> · Updated <time dateTime={meta.fetched_at}>{utc(meta.fetched_at)}</time></>}
   </span>
 }
@@ -26,19 +28,56 @@ export function FlightConditions({scales}) {
   </a>
 }
 
+const filters = {all:'All', R:'Radio', S:'Radiation', G:'Geomagnetic', other:'Other'}
+
+function BulletinCard({item}) {
+  const {group,category,subject,kind,scale,what,why}=item
+  return <li data-group={group}>
+    <time dateTime={item.issued}>Issued {utc(item.issued)}</time>
+    <article>
+      <header>
+        <span>{category}</span>
+        {kind && <b>{kind}</b>}
+        {scale && <b>{scale}</b>}
+      </header>
+      <h3>{subject}</h3>
+      <dl>
+        <div><dt>What happened?</dt><dd>{what}</dd></div>
+        <div><dt>Why does it matter?</dt><dd>{why}</dd></div>
+      </dl>
+      <details>
+        <summary>View Original Bulletin <ChevronDown size={16} aria-hidden="true"/></summary>
+        <pre>{item.message}</pre>
+      </details>
+    </article>
+  </li>
+}
+
 export function Bulletins() {
   const { data, error, reload } = useApi('/api/alerts',120_000)
+  const [filter,setFilter]=useState('all')
+  const items=useMemo(()=>(data?.items || []).map(item=>({...item,...describeBulletin(item)}))
+    .sort((a,b)=>Date.parse(b.issued)-Date.parse(a.issued)),[data])
+  const visible=filter==='all' ? items : items.filter(item=>item.group===filter)
+  const state=feedState(data?.meta,error)
   return <section className="swpc-bulletins">
     <h2>Recent NOAA bulletins</h2>
-    <p>Issue times are historical. A notice may have expired or been superseded. Check NOAA for active warnings.</p>
+    <p>Times show when NOAA issued each notice. Earlier notices may have expired or been replaced.</p>
     {data ? <>
-      <Source label="NOAA SWPC bulletin feed" meta={data.meta} error={error} date={false}/>
-      {data.items.map(b => <details key={b.issued+b.product}>
-        <summary><time dateTime={b.issued}>{utc(b.issued)}</time> {b.title}</summary>
-        <pre>{b.message}</pre>
-      </details>)}
-      {!data.items.length && <p>No bulletins in this feed.</p>}
-    </> : <p role="status">{error ? <>NOAA bulletins unavailable. <button onClick={reload}>Retry</button></> : 'Loading NOAA bulletins…'}</p>}
+      <div className="bulletin-info" role="status">
+        <span data-feed={state}>Feed · {state}</span>
+        <strong>{items.length} {items.length===1?'bulletin':'bulletins'}</strong>
+        {items.length>0 && <span><Clock3 size={14} aria-hidden="true"/>Latest issue <time dateTime={items[0].issued}>{utc(items[0].issued)}</time></span>}
+        <Source label="NOAA SWPC bulletin feed" meta={data.meta} error={error} date={false} showStatus={false}/>
+      </div>
+      <div className="bulletin-filters" role="group" aria-label="Filter NOAA bulletins">
+        {Object.entries(filters).map(([key,label])=><button key={key} type="button"
+          aria-pressed={key===filter} onClick={()=>setFilter(key)}>{label}</button>)}
+      </div>
+      {visible.length ? <ol className="bulletin-list">
+        {visible.map(item=><BulletinCard key={item.issued+item.product} item={item}/>)}
+      </ol> : <p role="status">{items.length ? 'No bulletins in this category. Select All to see the other notices.' : 'No bulletins in this feed.'}</p>}
+    </> : <p role="status">{error ? <>Feed unavailable. <button onClick={reload}>Retry</button></> : 'Loading NOAA bulletins…'}</p>}
   </section>
 }
 

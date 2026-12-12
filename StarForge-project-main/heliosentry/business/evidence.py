@@ -63,6 +63,14 @@ class Prediction(BaseModel):
     predicted_class: None = None
     event_time: None = None
 
+    def check_inputs(self, at):
+        """Additional ingestion checks only. Previously saved evidence stays immutable."""
+        self.check_current(at)
+        xray = self.sources["xrays"]
+        if (xray.observed != self.issued or not xray.expires_at or not xray.fetched_at
+                or not self.issued <= xray.fetched_at <= at or xray.origin != "network"):
+            raise ForecastError("invalid_prediction", "The GOES observation does not match this forecast. Wait for an update.")
+
     def reference(self):
         # live.sqlite replaces older rows at the same issue time. Bind this
         # record to the exact retained forecast and its provenance instead.
@@ -170,7 +178,8 @@ def read_scales(clock):
         meta = Source.model_validate(raw["meta"])
         readings = Readings.model_validate(raw)
         at = clock()
-        if (not meta.observed or not meta.expires_at or meta.observed > at
+        if (not meta.observed or not meta.expires_at or not meta.fetched_at
+                or not meta.observed <= meta.fetched_at <= at or meta.origin != "network"
                 or raw.get("observed") != raw["meta"].get("observed")
                 or meta.expires_at <= meta.observed):
             return ScaleContext()

@@ -97,7 +97,7 @@ body{background:var(--base)}
 .impact .sunart{width:44%}
 .impact .brief h1{font-size:34px}
 .impact h2{margin:0}
-@media(min-width:961px) and (max-width:1250px){
+@media(min-width:1025px) and (max-width:1290px){
  .mast nav:has(a[href="#business"]){gap:clamp(10px,1.1vw,14px);font-size:13px}
  .mast-inner:has(a[href="#business"]){gap:11px}
 }
@@ -106,11 +106,13 @@ body{background:var(--base)}
  .ctas{gap:13px}.ctas a{font-size:13px}.primary{padding:0 14px}.lead{min-height:490px}
  .numbers em{display:none}.sun-controls{bottom:6%}.numbers a div{gap:6px;font-size:13px}
 }
-@media(max-width:960px){
+@media(max-width:1024px){
  .mast .menubtn{display:flex}.feed{margin-left:auto}
  .mast-inner{height:66px}.mast nav{display:none}
  .mast nav.expanded{position:absolute;display:grid;grid-template-columns:1fr 1fr;top:100%;left:0;right:0;height:auto;background:#0b111c;padding:18px 4%;border-bottom:1px solid var(--edge);gap:0}
  .mast nav>a,.more>button{padding:14px 0}.more{height:auto}.submenu{top:100%;right:auto;left:0;width:100%}
+}
+@media(max-width:960px){
  .headline h1{font-size:6.65vw}.headline p{font-size:15px}
  .numbers a{padding:0 14px}.numbers a div svg:last-child{display:none}.numbers small{font-size:12px}
  .deck{grid-template-columns:1fr}.headline{padding:38px 0}.eyebrow{font-size:10px}

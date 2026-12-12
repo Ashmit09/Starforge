@@ -129,3 +129,11 @@ test('never display an incomplete report, changed forecast or another organizati
   serve(t,variants.map(patch=>({...report,...patch})))
   for (const _ of variants) await assert.rejects(reportFor(assessment,'latest'),/did not match/)
 })
+
+test('profile completion treats missing-value markers as evidence gaps',()=>{
+  const p=toProfile(draftOf({display_name:'Unit test',industry:'power_infrastructure',
+    operating_regions:['Unknown'],industry_inputs:{grid_dependencies:'Local services',
+      transformer_information:'N/A',transmission_infrastructure:'Copper line'}}))
+  assert.ok(profileGaps(p).includes('industry details'))
+  assert.ok(profileGaps(p).includes('regions'))
+})

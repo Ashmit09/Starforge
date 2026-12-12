@@ -220,7 +220,7 @@
   .flight[data-motion=true] .hero-instruments { animation-delay: .8s }
   .flight[data-motion=true] .hero-scroll svg { animation: opening-cue 2.4s 1.3s ease-in-out infinite }
 }
-@media(max-width:1050px) {
+@media(max-width:1100px) {
   .opening-links { display: none }
   .opening-mobile { display: block; border-bottom: 1px solid #ffa56366 }
   .hero-actions { gap: .35rem 1rem }

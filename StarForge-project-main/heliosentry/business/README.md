@@ -230,3 +230,52 @@ the validated selection and the rendering format version. Retrieval resolves
 this compact record against the original immutable assessment and profile
 revision. Preserve version 1 rendering and choice ordering when introducing
 new formats. No raw model output, prompt or extra forecast copy is stored.
+
+## Assessment history, simulations and in-app alerts
+
+Open **Business intelligence** at `/#business`. The history and inbox use
+the same private browser cookie and organization authorization as profiles.
+All paths below are relative to `/api/business/v1/organizations`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/{organization_id}/assessments` | Newest saved assessments, including the latest report status or null |
+| GET | `/demos/{industry}` | Read-only simulations for one supported industry |
+| GET | `/{organization_id}/alerts` | Inbox items and saved preferences |
+| PUT | `/{organization_id}/alerts/preferences` | Set both booleans `assessment_saved` and `relevant_findings` |
+| PUT | `/{organization_id}/alerts/{assessment_id}` | Set the boolean `read` |
+
+History and alerts accept `offset` (default 0) and `limit` (default 12, maximum 50).
+Open a history entry to inspect its own profile revision, forecast, findings
+and latest associated report. **Compare selected** reads two existing
+assessment detail responses. The browser compares saved fields only.
+Forecast comparisons require matching sources, targets and horizons.
+Business comparisons require matching industries and rules. Site comparisons
+require equivalent locations and sampling methods. A changed field describes
+only these two snapshots. No estimate of a trend or disruption is produced.
+
+**Explore demos** is available before onboarding and on a saved dashboard.
+Pick an industry, inspect the fictional profile, open **Demo report**, then
+select both snapshots in **History**. Each request reconstructs the same two
+illustrative scenarios in memory. **Reset demo** reloads that workspace.
+No seeding command, credentials for an AI service or live observations are
+needed. The demo route cannot save profiles, alerts, forecasts or reports.
+The supplied probabilities and dates are fictional. The existing daylight
+calculation, industry rules and deterministic report renderer use those
+inputs. Independent NOAA readings are unavailable by design. The NOAA
+geometry link documents the calculation method only.
+
+Schema version 4 adds `alert_preferences` and `alerts`. Both categories
+default to off. Preferences apply to future assessment saves only.
+**Potential relevance** matches the explicit level on a deterministic
+industry finding. A single inbox item per assessment combines enabled
+triggers. Saving the item and assessment is one transaction. A failure
+rolls back both and is reported by the assessment endpoint. Reads, report
+generation, comparisons and simulations never generate alerts.
+Setting read again preserves the original read time until marked unread.
+
+Open the alert center or use **Refresh alerts** to retrieve current items.
+There is no background monitoring, email, SMS or push delivery. Read status
+records an explicit user action. External delivery would require verified
+recipients, consent, an authenticated delivery provider, a durable queue
+with retries and deduplication, and confirmed delivery or failure receipts.

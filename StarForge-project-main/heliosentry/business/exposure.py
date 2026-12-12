@@ -79,7 +79,7 @@ def evaluate(profile: Profile, forecast: Prediction) -> PhysicalExposure:
         missing.append("Geographic coordinates for operating locations")
     if hf == "yes":
         missing.append("Timed HF propagation paths and link measurements")
-    elif hf != "no":
+    elif isinstance(profile, (Telecom, Aviation)) and hf != "no":
         missing.append("Confirmed HF radio dependence")
 
     sites = []
@@ -99,6 +99,9 @@ def evaluate(profile: Profile, forecast: Prediction) -> PhysicalExposure:
 
     if not any(s.sampling for s in sites):
         finding = "No site has coordinates. Event-time illumination cannot be established."
+    elif hf != "yes":
+        finding = ("Site samples describe ground lighting only. The forecast supplies no flare time, "
+                   "so illumination during a possible event is unknown.")
     elif any(s.sampling and s.sampling.sunlit_samples for s in sites):
         finding = ("Daylight occurs in the sampled window. Flare X-rays could increase HF absorption "
                    "along sunlit paths if timing overlaps. The forecast gives no event time.")

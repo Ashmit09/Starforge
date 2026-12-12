@@ -26,11 +26,14 @@ export function profileDetails(p) {
   ]
 }
 
+// Match the assessment's treatment of placeholder text as missing evidence.
+const unspecified = value => !value || /^(?:-|[?]|n\/a|na|none|unknown|unspecified|not applicable|not available)$/i.test(value.trim())
+
 export function profileGaps(p) {
   const gaps = []
-  if (!p.operating_regions.length) gaps.push('regions')
+  if (!p.operating_regions.length || p.operating_regions.some(unspecified)) gaps.push('regions')
   if (!p.locations.length || p.locations.some(site=>!coordinates(site))) gaps.push('site coordinates')
-  if (industries[p.industry].fields.some(([key])=>!p.industry_inputs[key] || p.industry_inputs[key]==='unknown')) gaps.push('industry details')
+  if (industries[p.industry].fields.some(([key])=>unspecified(p.industry_inputs[key]))) gaps.push('industry details')
   if (!p.assets.length) gaps.push('asset inventory')
   else if (p.industry==='satellite_operations' && p.assets.some(a=>!a.orbit_category)) gaps.push('orbit category')
   return gaps

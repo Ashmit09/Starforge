@@ -3,14 +3,17 @@ import hashlib
 import re
 import secrets
 import sqlite3
+from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 
-from . import assessment, reports, storage
+from pydantic import StrictBool
+
+from . import assessment, demos, reports, storage
 from .evidence import ForecastError
 from .profiles import Fields, Profile, Update
 
@@ -25,6 +28,10 @@ def _validation_message(exc):
     path = issue.get("loc", ())
     if "path" in path:
         return "Check the organization, assessment and report identifiers."
+    if "assessment_saved" in path or "relevant_findings" in path or "read" in path:
+        return "Use true or false for alert settings."
+    if "query" in path:
+        return "Check the requested page size and offset."
     if "latitude" in path or "longitude" in path or "locations" in path:
         return "Check location names and coordinate pairs. Latitude must be within ±90 and longitude within ±180."
     if "display_name" in path:
@@ -76,6 +83,10 @@ class PrivateRoute(APIRoute):
             except storage.Conflict as exc:
                 return error(409, str(exc))
             except (sqlite3.Error, OSError, ValueError):
+                if "/alerts" in url.path:
+                    return error(503, "Unable to access the alert center. Refresh to check saved changes.")
+                if "/demos/" in url.path:
+                    return error(503, "The demonstration is unavailable.")
                 if "/reports" in url.path:
                     return error(503, {"code": "report_unavailable", "message": "Unable to save or read the report."})
                 if "/assessments" in url.path:
@@ -181,3 +192,40 @@ def report_status(organization_id: UUID, assessment_id: UUID,
 def get_report(organization_id: UUID, assessment_id: UUID, report_id: UUID,
                owner: str = Depends(_owner)) -> reports.Report:
     return reports.retrieve(owner, str(organization_id), str(assessment_id), str(report_id))
+
+
+@router.get("/demos/{industry}")
+def demo_workspace(industry: Literal["telecommunications", "aviation", "satellite_operations",
+                                     "power_infrastructure"], owner: str = Depends(_owner)):
+    return demos.workspace(industry)
+
+
+@router.get("/{organization_id}/assessments")
+def assessment_history(organization_id: UUID, offset: int = Query(0, ge=0, le=2147483647),
+                       limit: int = Query(12, ge=1, le=50), owner: str = Depends(_owner)):
+    return assessment.history(owner, str(organization_id), offset, limit)
+
+
+class Preferences(Fields):
+    assessment_saved: StrictBool
+    relevant_findings: StrictBool
+
+
+class ReadState(Fields):
+    read: StrictBool
+
+
+@router.get("/{organization_id}/alerts")
+def alerts(organization_id: UUID, offset: int = Query(0, ge=0, le=2147483647),
+           limit: int = Query(12, ge=1, le=50), owner: str = Depends(_owner)):
+    return storage.inbox(owner, str(organization_id), offset, limit)
+
+
+@router.put("/{organization_id}/alerts/preferences")
+def preferences(organization_id: UUID, settings: Preferences, owner: str = Depends(_owner)):
+    return storage.set_preferences(owner, str(organization_id), settings)
+
+
+@router.put("/{organization_id}/alerts/{assessment_id}")
+def update_alert(organization_id: UUID, assessment_id: UUID, state: ReadState, owner: str = Depends(_owner)):
+    return storage.set_read(owner, str(organization_id), str(assessment_id), state.read)

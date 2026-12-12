@@ -240,6 +240,8 @@ def test_access_control_and_no_forecast_override(env):
 def test_v1_upgrade_and_failed_write(env):
     path = register(env)
     with sqlite3.connect(storage.DATABASE) as db:
+        db.execute("DROP TABLE alerts")
+        db.execute("DROP TABLE alert_preferences")
         db.execute("DROP TABLE reports")
         db.execute("DROP TABLE assessments")
         db.execute("PRAGMA user_version=1")
@@ -395,3 +397,72 @@ def test_version_one_history_still_readable_and_invalid_evidence_rejected(env):
     historical = env.client.get(path + "/latest").json()
     assert historical["rules_version"] == "1" and historical["business_assessment"]["findings"] == []
     assert historical["prediction_reference"] == record["prediction_reference"]
+
+
+@pytest.mark.parametrize("industry,inputs", [
+    ("power_infrastructure", {}), ("satellite_operations", {}),
+    ("aviation", {"hf_communications":"no"}), ("telecommunications", {"hf_radio":"no"}),
+])
+def test_daylight_does_not_create_unrelated_hf_dependencies(env, industry, inputs):
+    a = generate(env, register(env, industry, locations=[SITE], industry_inputs=inputs))
+    exposure = a["physical_exposure"]
+    assert exposure["sites"][0]["sampling"]["sunlit_samples"] > 0
+    assert "HF" not in exposure["finding"]
+    assert not any("HF" in gap for gap in exposure["missing_information"])
+
+
+@pytest.mark.parametrize("patch", [
+    {"origin":"cache"}, {"observed":None}, {"expires_at":None},
+    {"observed":feeds.iso(NOON - timedelta(minutes=1))},
+    {"fetched_at":feeds.iso(NOON + timedelta(minutes=1))},
+])
+def test_unverifiable_goes_provenance_cannot_create_assessment(env, patch):
+    path = register(env)
+    env.engine.snapshot["sources"]["xrays"].update(patch)
+    response = env.client.post(path, json={})
+    assert response.status_code == 503
+    assert not env.client.get(path).json()["items"]
+
+
+@pytest.mark.parametrize("patch", [{"origin":"cache"}, {"fetched_at":None},
+                                    {"fetched_at":feeds.iso(NOON + timedelta(hours=1))}])
+def test_inconsistent_scale_metadata_withheld(env, patch):
+    env.scales["meta"].update(patch)
+    env.scales["S"] = 5
+    a = generate(env, register(env, "satellite_operations", assets=[{"name":"Test","orbit_category":"LEO"}]))
+    assert a["scientific_context"]["readings"] is None
+    assert a["business_assessment"]["relevance"]["level"] == "insufficient_information"
+
+
+@pytest.mark.parametrize("statement", [
+    "UPDATE assessments SET prediction_reference='unmatched'",
+    "UPDATE assessments SET payload=json_set(payload,'$.physical_exposure.sites[0].location_index',2)",
+    "UPDATE assessments SET payload=json_set(payload,'$.business_assessment.potential_impacts',json_array('unexpected'))",
+])
+def test_history_and_detail_share_integrity_checks(env, statement):
+    path = register(env, locations=[SITE])
+    generate(env, path)
+    with sqlite3.connect(storage.DATABASE) as db:
+        db.execute(statement)
+    assert env.client.get(path).status_code == 503
+    assert env.client.get(path+"/latest").status_code == 503
+
+
+@pytest.mark.parametrize("industry", ["telecommunications","aviation","satellite_operations","power_infrastructure"])
+def test_full_cycle_preserves_original_prediction(env, industry, monkeypatch):
+    monkeypatch.setenv("HELIO_REPORT_MODEL", "")
+    client = env.client
+    prediction = client.get("/api/now").json()
+    path = register(env, industry, locations=[SITE])
+    root = path.removesuffix("/assessments")
+    assert client.put(root+"/alerts/preferences",json={"assessment_saved":True,"relevant_findings":True}).is_success
+    original = generate(env, path)
+    detail = path+"/"+original["assessment_id"]
+    for suffix in ("/reports", "/reports/regenerate"):
+        report = client.post(detail+suffix, json={}).json()
+        assert report["solar_activity"]["forecast"] == original["prediction"]
+    assert client.get(path).json()["items"][0]["prediction_reference"] == original["prediction_reference"]
+    assert client.put(root+"/alerts/"+original["assessment_id"],json={"read":True}).is_success
+    assert client.get(PREFIX+"/demos/"+industry).is_success
+    assert client.get(detail).json() == original
+    assert client.get("/api/now").json() == prediction

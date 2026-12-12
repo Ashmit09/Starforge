@@ -290,12 +290,14 @@ def test_concurrent_generation_and_storage_failure(client, monkeypatch):
 def test_v2_upgrade_and_plan_validation(client, monkeypatch):
     path, _ = create(client)
     with sqlite3.connect(storage.DATABASE) as db:
+        db.execute("DROP TABLE alerts")
+        db.execute("DROP TABLE alert_preferences")
         db.execute("DROP TABLE reports")
         db.execute("PRAGMA user_version = 2")
     monkeypatch.setenv("HELIO_REPORT_MODEL","")
     assert client.post(path,json={}).status_code == 200
     with sqlite3.connect(storage.DATABASE) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert db.execute("PRAGMA user_version").fetchone()[0] == storage.SCHEMA_VERSION
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         db.execute("UPDATE reports SET plan=json_set(plan, '$.finding', 'untrusted')")
     assert client.get(path+"/latest").status_code == 503
@@ -336,3 +338,14 @@ def test_legacy_assessment_report_does_not_invent_findings(client, monkeypatch):
     assert not report["industry_implications"]["findings"]
     assert report["industry_implications"]["conditional_effects"] == original["business_assessment"]["potential_impacts"]
     assert report["monitoring_actions"] == original["business_assessment"]["monitoring"]
+
+
+def test_polling_reads_only_authorized_metadata(client, monkeypatch):
+    path, assessment = create(client)
+    monkeypatch.setenv("HELIO_REPORT_MODEL", "")
+    report = client.post(path, json={}).json()
+    monkeypatch.setattr(storage, "read_assessment", lambda *args: pytest.fail("status loaded a full assessment"))
+    status = client.get(path+"/status")
+    assert status.is_success and status.json()["latest"]["report_id"] == report["report_id"]
+    assert status.json()["assessment_id"] == assessment["assessment_id"]
+    assert PRIVATE not in status.text and "plan" not in status.json()["latest"]

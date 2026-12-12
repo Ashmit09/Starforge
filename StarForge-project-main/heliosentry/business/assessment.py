@@ -45,7 +45,15 @@ class Assessment(Fields):
         if ([a.asset_id for a in self.business_assessment.asset_review] !=
                 [a.asset_id for a in self.business_context.assets]):
             raise ValueError("Asset reference mismatch")
+        if any(site.location_index != index or site.label != location.label
+               or bool(site.sampling) != (location.latitude is not None)
+               for index, (site, location) in enumerate(zip(self.physical_exposure.sites,
+                                                             self.business_context.locations, strict=True))):
+            raise ValueError("Site evidence does not match the saved profile")
         if self.rules_version == "2":
+            if self.business_assessment.potential_impacts != list(dict.fromkeys(
+                    f.implication for f in self.business_assessment.findings if f.implication)):
+                raise ValueError("Conditional effects do not match the findings")
             validate_findings(Inputs(self.business_context, self.prediction, self.physical_exposure, context),
                               self.business_assessment, self.assessed_at)
         return self
@@ -59,7 +67,7 @@ def generate(owner, organization_id, provider):
     except ValidationError as exc:
         raise storage.InvalidProfile() from exc
     prediction = read_prediction(provider)
-    prediction.check_current(feeds.now())
+    prediction.check_inputs(feeds.now())
     bulletins = read_geomagnetic_bulletins(feeds.now) if isinstance(profile, Power) else None
     context = read_scales(feeds.now)
     assessed_at = feeds.now()
@@ -89,8 +97,25 @@ def generate(owner, organization_id, provider):
 
 
 def retrieve(owner, organization_id, assessment_id=None):
-    saved = storage.read_assessment(owner, organization_id, assessment_id)
+    return validated(storage.read_assessment(owner, organization_id, assessment_id))
+
+
+def validated(saved):
     try:
         return Assessment.model_validate(saved)
     except ForecastError as exc:
         raise ValueError("Invalid historical assessment") from exc
+
+
+def history(owner, organization_id, offset, limit):
+    rows = storage.history(owner, organization_id, offset, limit)
+    items = []
+    for row in rows[:limit]:
+        status = row.pop("report_status")
+        a = validated(row)
+        items.append(dict(assessment_id=a.assessment_id, assessed_at=feeds.iso(a.assessed_at), profile_revision=a.profile_revision,
+                          industry=a.business_context.industry, rules_version=a.rules_version,
+                          prediction_reference=a.prediction_reference, issued=feeds.iso(a.prediction.issued),
+                          horizon_h=a.prediction.horizon_h, probability=a.prediction.probability,
+                          relevance=a.business_assessment.relevance, report_status=status))
+    return {"organization_id": organization_id, "items": items, "more": len(rows) > limit}

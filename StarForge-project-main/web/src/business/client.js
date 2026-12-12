@@ -108,3 +108,25 @@ export async function reportFor(a, action, signal=AbortSignal.timeout(150000)) {
   }
   return result
 }
+
+export async function activity(org,kind,offset,signal) {
+  const result=await request('/'+encodeURIComponent(org)+'/'+kind+'?offset='+offset,
+    {signal},kind==='alerts'?'Alert center':'History')
+  if (result.organization_id!==org || !Array.isArray(result.items)) throw new Error('Unable to verify organization records.')
+  return result
+}
+
+export function updateAlerts(org,id,body) {
+  return request('/'+encodeURIComponent(org)+'/alerts/'+encodeURIComponent(id), {
+    method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
+  }, 'Alert center')
+}
+
+export async function loadDemo(industry,signal) {
+  const result=await request('/demos/'+encodeURIComponent(industry),{signal},'Demonstration')
+  if (!result.simulated || !result.records?.length ||
+      !result.records.every(({assessment:a,report:r})=>a.simulated && r.simulated &&
+        a.business_context.industry===industry && a.prediction.source==='simulation' &&
+        r.assessment_id===a.assessment_id && matchesSnapshot(r,a))) throw new Error('Invalid demonstration data.')
+  return result
+}

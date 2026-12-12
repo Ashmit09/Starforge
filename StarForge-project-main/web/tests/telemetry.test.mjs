@@ -1,6 +1,37 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { status, trace } from '../src/solar/telemetryData.js'
+import { describeBulletin, feedState } from '../src/solar/bulletinData.js'
+
+test('bulletins keep explicit NOAA scales separate from other radio and particle notices', () => {
+  for (const scale of ['R2','S3','G1']) {
+    const item=describeBulletin({title:'ALERT: Test',message:'\r\nNOAA Scale: '+scale})
+    assert.equal(item.group,scale[0])
+    assert.equal(item.scale,scale)
+  }
+  for (const title of ['ALERT: Type II Radio Emission','CONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu']) {
+    assert.equal(describeBulletin({title,message:'Potential Impacts: radio blackouts'}).group,'other')
+  }
+})
+
+test('K-index notices distinguish warnings from observations without assigning storm levels', () => {
+  const alert=describeBulletin({title:'ALERT: Geomagnetic K-index of 4',message:''})
+  const warning=describeBulletin({title:'WARNING: Geomagnetic K-index of 4 expected',message:''})
+  assert.equal(alert.group,'G')
+  assert.equal(alert.scale,undefined)
+  assert.equal(alert.category,'Geomagnetic activity')
+  assert.match(alert.what,/reported/)
+  assert.match(warning.what,/expected/)
+})
+
+test('bulletin freshness follows feed expiry and failed refreshes, independently of issue times', () => {
+  const meta={status:'current',expires_at:new Date(Date.now()+60000).toISOString()}
+  assert.equal(feedState(meta),'Current')
+  assert.equal(feedState(meta,'offline'),'Stale')
+  assert.equal(feedState({...meta,expires_at:'2000-01-01T00:00:00Z'}),'Stale')
+  assert.equal(feedState({status:'current'}),'Unavailable')
+  assert.equal(feedState(null),'Unavailable')
+})
 
 test('a missed refresh or expired observation loses its current label', () => {
   const source = {status:'current', expires_at:'2024-05-14T12:30:00Z'}

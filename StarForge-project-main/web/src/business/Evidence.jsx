@@ -5,9 +5,9 @@ import {engineData, validProbability} from '../journey/engineData'
 import {Source} from '../solar/Telemetry'
 import {safeSource} from './dashboardData'
 
-export function Time({value, dateOnly}) {
+export function Time({value, dateOnly, seconds=false}) {
   if (!Number.isFinite(Date.parse(value))) return 'Unavailable'
-  return <time title={value} dateTime={value}>{dateOnly ? value.slice(0,10)+' UTC' : utc(value)}</time>
+  return <time title={value} dateTime={value}>{dateOnly ? value.slice(0,10)+' UTC' : seconds ? new Date(value).toISOString().slice(0,19).replace('T',' ')+' UTC' : utc(value)}</time>
 }
 
 export function Rows({rows}) {
@@ -121,7 +121,8 @@ export function Evidence({assessment:a,report}) {
       <summary>Observed flare peaks · {p.recent_flares.length}</summary>
       <List items={p.recent_flares.map((f,i)=><span key={i}>{f.cls} · <Time value={f.peak}/> · {f.flux} W/m²{f.satellite && ' · GOES-'+f.satellite}</span>)}/>
     </details>}
-    <Observations context={report?.solar_activity.observations || a.scientific_context}/>
+    {a.simulated ? <p>Demonstration only. No agency observations were used.</p> :
+      <Observations context={report?.solar_activity.observations || a.scientific_context}/>}
     {refs && <>
       <h3>Report provenance</h3>
       <p>{refs.source_note}</p>
@@ -135,4 +136,16 @@ export function Evidence({assessment:a,report}) {
       ]}/>
     </>}
   </>
+}
+
+export function DemoForecast({prediction}) {
+  return <section className="bd-panel bd-solar">
+    <div className="bd-line"><h2><Sun/>Simulated forecast</h2><span className="bd-tag">Demo only</span></div>
+    <div className="bd-reading">
+      <strong>{prediction.probability}</strong>
+      <span>Illustrative probability of an M-class or stronger flare peak within {prediction.horizon_h} hours</span>
+    </div>
+    <p className="bd-muted">Fictional input. No live observations or model runs.</p>
+    <details className="bd-details"><summary>Scenario details</summary><ForecastFacts forecast={prediction}/></details>
+  </section>
 }

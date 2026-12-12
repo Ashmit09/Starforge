@@ -1,0 +1,360 @@
+/* Keep the full-bleed illustration inside the operational route's shared frame. */
+.mission:has(.earth-center) { overflow-x:clip }
+.inner:has(.earth-center) { padding-top:0 }
+.earth-center {
+  --editorial:var(--display);
+  --warm:#fff8ef;
+  --gold:#ffd5ad;
+  --surface:linear-gradient(120deg,#101926,#0b111b);
+  --gutter:clamp(20px,2.2vw,36px);
+  --gap:clamp(46px,6vw,94px);
+  --radius:16px;
+  color:var(--warm);
+}
+.earth-hero {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  min-height:clamp(480px,72svh,820px);
+  padding:clamp(46px,6svh,84px) 0;
+}
+.earth-stage {
+  position:absolute;
+  z-index:-1;
+  inset:0 calc((100% - 100vw)/2) -90px;
+  overflow:hidden;
+  background:
+    linear-gradient(90deg,#05060ac4,transparent 72%),
+    url('/stars.svg'),radial-gradient(ellipse at 75% 38%,#122c4c,#080e1a 43%,#050609 76%);
+  mask-image:linear-gradient(#000 76%,transparent);
+}
+.earth-planet {
+  position:absolute;
+  --diameter:clamp(640px,63vw,1100px);
+  width:var(--diameter);
+  /* Match whole CSS pixels to the WebGL buffer at integer display densities. */
+  width:round(nearest,var(--diameter),2px);
+  aspect-ratio:1;
+  left:calc(50% + min(33vw,560px));
+  left:round(nearest,calc(50% + min(33vw,560px)),1px);
+  top:66%;
+  top:round(nearest,66%,1px);
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.earth-surface {
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  overflow:hidden;
+  background:url('/impact/earth.webp') center/100% no-repeat;
+  box-shadow:0 0 5px #65b7ff,0 0 30px #278dff70,0 0 100px #136cd540;
+}
+.earth-surface canvas { width:100%;height:100%;display:block;opacity:0;transition:opacity .45s ease-out }
+.earth-surface canvas[data-rendered=true] { opacity:1 }
+.earth-field { position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--ice);transform:rotate(-9deg) }
+.earth-controls {
+  position:absolute;
+  z-index:1;
+  bottom:22px;
+  right:0;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  color:#e8f3ff;
+}
+.earth-controls span { font:11px var(--mono);text-shadow:0 1px 3px black;margin-right:4px;padding:6px 9px;background:#060f1ec9;border-radius:14px }
+.earth-controls button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border-radius:22px;
+  min-width:40px;
+  min-height:40px;
+  border:1px solid #94bade66;
+  background:#060f1ee6;
+  transition:background-color .25s,border-color .25s;
+}
+.earth-controls button[aria-pressed] { padding:0 14px }
+.earth-controls button:hover,.earth-controls button[aria-pressed=true] { border-color:var(--ice);background:#0d2f43 }
+.earth-credits { margin-top:15px;color:var(--muted);max-width:80ch }
+.earth-credits summary,.earth-credits a { color:var(--ice) }
+.earth-credits summary { list-style:none;width:fit-content }
+.earth-credits summary::before { content:'+ ';font:16px var(--mono) }
+.earth-credits[open] summary::before { content:'− ' }
+.earth-credits p { margin-top:8px }
+.earth-planet::after {
+  content:'';
+  position:absolute;
+  width:57%;
+  aspect-ratio:1;
+  left:-13.855%;
+  top:-13.855%;
+  background:radial-gradient(circle,#fffffa 0.8%,#ffdba7 2%,#ffad5599 5%,#ff872e50 12%,#e753131a 28%,transparent 65%);
+  mix-blend-mode:screen;
+}
+.earth-center .hero-copy h1 {
+  font:700 clamp(54px,min(6vw,10.4svh),96px)/.93 var(--editorial);
+  text-transform:uppercase;
+  letter-spacing:-.06em;
+  margin:clamp(22px,3.2svh,36px) 0;
+}
+.earth-center .hero-copy h1 span:last-child { font-size:1.16em;color:var(--gold) }
+.earth-center .hero-actions button { text-transform:uppercase }
+.earth-center .hero-description { max-width:min(42vw,455px);color:#ccd2dc }
+.earth-summary,.earth-summary dl,.earth-summary dl>div,.earth-summary dt,.earth-heading,.earth-heading a,.earth-level,.earth-toggle {
+  display:flex;
+  align-items:center;
+}
+.earth-summary {
+  position:relative;
+  gap:var(--gutter);
+  padding:clamp(20px,2vw,30px) var(--gutter);
+  background:linear-gradient(108deg,#111b29f5,#0a101cec 70%,#0f1c2dea);
+  border:1px solid #344255;
+  border-radius:var(--radius);
+  box-shadow:0 14px 52px #0003,inset 0 1px #ffffff09;
+}
+.earth-center .earth-summary h2 { font-size:15px;letter-spacing:-.015em;text-transform:uppercase;margin:0 0 6px }
+.earth-summary p { font:12px/1.55 var(--mono);color:var(--muted) }
+.earth-summary [data-status] { color:#ffc083 }
+.earth-summary [data-status=Quiet] { color:#98dfd0 }
+.earth-summary dl { flex:1 }
+.earth-summary dl>div {
+  flex:1;
+  padding:6px clamp(14px,1.8vw,30px);
+  border-left:1px solid #ffffff22;
+  gap:16px;
+  justify-content:space-between;
+}
+.earth-summary dl>div:last-child { padding-right:0 }
+.earth-summary dt { color:#d0d9e6;font-size:15px;gap:12px;line-height:1.35 }
+.earth-summary svg { flex:none;color:var(--ice) }
+.earth-summary dd { font:500 22px var(--mono);white-space:nowrap;letter-spacing:-.04em }
+.earth-section { margin-top:var(--gap) }
+.earth-heading { justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px }
+.earth-section .hero-caption { margin-bottom:14px }
+.earth-center :is(.earth-heading,.swpc-bulletins,.brief>.bh) h2 {
+  font-size:clamp(32px,3.5vw,54px);
+  line-height:1.06;
+  letter-spacing:-.055em;
+  margin:0;
+}
+.earth-heading h2 { scroll-margin-top:80px }
+.earth-heading a { color:var(--ice);gap:8px;font-size:14px;align-self:end;padding:8px 0 }
+.earth-heading a:hover { color:white }
+.earth-cards {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(14px,1.5vw,24px);
+}
+.earth-cards article,.earth-center .brief .box {
+  background:var(--surface);
+  border-radius:var(--radius);
+  border:1px solid var(--edge);
+  padding:var(--gutter);
+}
+.earth-cards article {
+  --tone:var(--ice);
+  position:relative;
+  background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--tone) 10%,transparent),transparent 65%),var(--surface);
+  transition:transform .3s,border-color .3s;
+}
+.earth-cards article:nth-child(2) { --tone:#ffab6f }
+.earth-cards article:nth-child(3) { --tone:#ffd384 }
+.earth-cards article:hover { border-color:color-mix(in srgb,var(--tone) 53%,transparent) }
+.earth-cards:has(details[open]) { align-items:start }
+.earth-cards summary { display:flex;flex-direction:column;list-style:none;cursor:pointer }
+.earth-cards details:not([open]) summary::after { content:'';position:absolute;inset:0;border-radius:var(--radius) }
+.earth-level,.earth-toggle { color:var(--tone);gap:12px }
+.earth-level svg { padding:10px;width:48px;height:48px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:14px;background:color-mix(in srgb,currentColor 8%,transparent) }
+.earth-level span { margin-left:auto;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase }
+.earth-level strong { font:550 34px/1 var(--display);letter-spacing:-.05em }
+.earth-description { min-height:3lh }
+@supports (interpolate-size:allow-keywords) {
+  .earth-center :is(.earth-cards,.earth-notices) details { interpolate-size:allow-keywords }
+  .earth-center :is(.earth-cards,.earth-notices) details::details-content { height:0;overflow:clip;transition:height .25s ease,content-visibility .25s allow-discrete }
+  .earth-center :is(.earth-cards,.earth-notices) details[open]::details-content { height:auto }
+}
+.earth-steps { display:flex;gap:6px;margin:24px 0 }
+.earth-steps span { flex:1;text-align:center;font:12px var(--mono);color:#adbed3;border-top:4px solid #334053;padding-top:8px }
+.earth-steps [data-filled=true] { color:var(--tone);border-color:var(--tone) }
+.earth-toggle { justify-content:space-between;font-size:14px;font-weight:500;padding-top:17px;border-top:1px solid var(--edge) }
+.earth-toggle svg { transition:transform .25s }
+.earth-cards details[open] .earth-toggle svg { transform:rotate(180deg) }
+.earth-cards article:has(details[open]) { border-color:var(--tone) }
+.earth-cards dl { animation:opening-up .25s ease-out;font-size:14px;line-height:1.5 }
+.earth-cards dt { font-weight:550;margin:16px 0 4px }
+.earth-cards dd { color:#b9c5d6 }
+.earth-cards h3 { font-size:clamp(19px,1.6vw,24px);font-weight:550;letter-spacing:-.03em;margin:26px 0 10px;line-height:1.2 }
+.earth-description,.earth-sources,.earth-center .swpc-bulletins>p { font-size:15px;color:#b9c5d6;line-height:1.65 }
+.earth-sources { margin-top:22px;font-size:14px }
+.story-note { color:#b9c5d6;font-size:15px;margin:-8px 0 26px }
+.earth-stories { grid-template-columns:repeat(4,minmax(0,1fr));gap:16px }
+@media (max-width:1090px) {
+  .earth-stories { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+.earth-stories article { --gutter:clamp(17px,1.55vw,26px) }
+.earth-stories article:last-child { --tone:#a8c6ff }
+.story-art {
+  position:relative;overflow:hidden;isolation:isolate;color:var(--tone);
+  margin:calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) 0;
+  height:clamp(170px,14vw,222px);border-radius:var(--radius) var(--radius) 0 0;
+  background:url('/stars.svg'),radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--tone) 26%,#07111f),#060b15 76%);
+  mask-image:linear-gradient(#000 78%,transparent);
+}
+.story-art .earth-surface { inset:68% auto auto -35%;width:170%;aspect-ratio:1;rotate:24deg }
+.earth-stories article:nth-child(2) .earth-surface { rotate:-32deg;left:-54% }
+.earth-stories article:nth-child(3) .earth-surface { rotate:70deg }
+.earth-stories article:last-child .earth-surface { rotate:-88deg;left:-22% }
+.story-art .bd-art,.story-link {
+  position:absolute;inset:6% 0 auto;margin:auto;z-index:1;height:65%;color:var(--tone);
+  filter:drop-shadow(0 0 5px currentColor);
+}
+.story-link { width:84%;height:80%;fill:currentColor }
+.earth-cards summary:focus-visible { outline:none }
+.earth-cards article:has(summary:focus-visible) { outline:2px solid var(--tone);outline-offset:4px }
+@media (prefers-reduced-motion:reduce) {
+  .earth-center :is(.earth-cards,.earth-notices) details::details-content { transition:none }
+}
+.earth-stories h3 { font-size:clamp(18px,1.48vw,23px);margin-top:12px }
+.earth-stories .earth-description { min-height:4lh;margin-bottom:18px;line-height:1.55 }
+.earth-center .source-line { margin:10px 0;line-height:1.75;font-size:12px }
+.earth-notices,.earth-operations { border-top:1px solid var(--edge);padding-top:clamp(34px,4vw,58px) }
+.earth-center .swpc-bulletins { padding:0 }
+.earth-center .swpc-bulletins>p { margin:16px 0 8px }
+.bulletin-info,.bulletin-info>span:not(.source-line),.bulletin-filters,.bulletin-list header,.bulletin-list summary {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+}
+.bulletin-info { gap:6px 20px;font-size:13px;color:#b9c5d6 }
+.bulletin-info strong { color:var(--warm);font-weight:500 }
+.bulletin-info [data-feed] { color:#ffc083 }
+.bulletin-info [data-feed=Current] { color:#98dfd0 }
+.bulletin-info [data-feed]::before { content:'';width:6px;height:6px;border-radius:50%;background:currentColor }
+.earth-notices .source-line { margin-left:auto }
+.bulletin-filters { margin:18px 0 26px }
+.bulletin-filters button {
+  padding:8px 16px;border-radius:24px;border:1px solid var(--edge);background:#0e1623;
+  font-size:14px;color:#bfccdf;text-decoration:none;transition:background .2s,border-color .2s;
+}
+.bulletin-filters button:hover { border-color:#597494 }
+.bulletin-filters button[aria-pressed=true] { background:#301f16;border-color:#a15e30;color:#ffb980 }
+.bulletin-list { margin:0;padding:0;list-style:none }
+.bulletin-list li {
+  --tone:#abbfd8;
+  display:flex;flex-wrap:wrap;gap:10px 24px;position:relative;padding:0 0 14px 26px;
+  border-left:1px solid #34465b;margin-left:6px;
+}
+.bulletin-list li[data-group=G] { --tone:#ffd384 }
+.bulletin-list li[data-group=R] { --tone:var(--ice) }
+.bulletin-list li[data-group=S] { --tone:#ffab6f }
+.bulletin-list li:last-child { border-color:transparent;padding-bottom:0 }
+.bulletin-list li::before {
+  content:'';position:absolute;top:24px;left:-5px;width:9px;height:9px;border-radius:50%;
+  background:var(--tone);box-shadow:0 0 0 5px var(--base),0 0 0 6px #314153;
+}
+.bulletin-list li>time { font:12px/1.6 var(--mono);color:#a9bdd5;padding-top:18px;max-width:155px }
+.bulletin-list article {
+  flex:1 1 610px;min-width:0;padding:18px var(--gutter) 10px;overflow-wrap:anywhere;
+  border:1px solid var(--edge);border-radius:var(--radius);background:var(--surface);transition:border-color .25s;
+}
+.bulletin-list article:is(:hover,:focus-within) { border-color:color-mix(in srgb,var(--tone) 50%,transparent) }
+.bulletin-list header { color:var(--tone);font:12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em }
+.bulletin-list header b { padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500;background:#ffffff0b;letter-spacing:.04em }
+.bulletin-list h3 { font-size:20px;line-height:1.3;font-weight:550;letter-spacing:-.025em;margin:7px 0 13px }
+.bulletin-list dl { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px 28px;font-size:14px }
+.bulletin-list dt { font-weight:500;color:#dce5f1 }
+.bulletin-list dd { color:#adbdd1;margin-top:3px }
+.earth-notices details { margin-top:14px;padding:0;border-color:var(--edge) }
+.earth-notices summary { padding:11px 0 3px;color:var(--tone);font-size:13px;list-style:none;width:fit-content }
+.earth-notices summary svg { transition:transform .25s }
+.earth-notices details[open] svg { transform:rotate(180deg) }
+.earth-notices details pre { background:#070c14;border-radius:9px;margin:12px 0 6px;line-height:1.7;animation:opening-up .25s ease-out }
+.earth-center .impact .outlook { border-radius:var(--radius);margin:28px 0 20px }
+.earth-center .impact .forecast { padding:var(--gutter) }
+.earth-operations .forecast .kicker { font:500 12px var(--mono) }
+.earth-operations .stamp { font:13px var(--mono) }
+.earth-center .briefgrid { align-items:stretch;gap:20px;margin-top:0 }
+.earth-center .box h2 { font-size:22px;margin:0 }
+.earth-center .todo .area { padding:13px;margin-top:20px }
+.earth-center .todo label { padding-block:10px }
+@media (prefers-reduced-motion:no-preference) {
+  .earth-cards article:hover { transform:translateY(-4px) }
+  .earth-stage { animation:earth-enter .75s ease-out backwards }
+  @keyframes earth-enter { from { opacity:.4 } }
+  .earth-hero .hero-copy>* { animation:opening-up .65s cubic-bezier(.2,.7,.26,1) backwards }
+  .earth-hero .hero-copy h1 { animation-delay:.08s }
+  .earth-hero .hero-description { animation-delay:.16s }
+  .earth-hero .hero-actions { animation-delay:.22s }
+  .earth-summary { animation:opening-up .65s .26s backwards }
+  @supports (animation-timeline:view()) {
+    .earth-cards,.earth-notices,.earth-operations {
+      animation:earth-reveal linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 28%;
+    }
+    @keyframes earth-reveal { from { opacity:.35;translate:0 18px } to { opacity:1;translate:0 } }
+  }
+}
+@media (max-width:1150px) {
+  .earth-summary dl>div { flex-direction:column;align-items:start;gap:8px;padding-block:0 }
+  .earth-summary dt { font-size:13px;gap:6px }
+  .earth-summary dd { font-size:20px }
+  .earth-summary svg { width:17px }
+  .earth-center .brief .sector summary { display:grid;grid-template-columns:22px 1fr 18px;gap:0 10px;padding:14px 0 }
+  .earth-center .sector summary svg { grid-row:1/3 }
+  .earth-center .sector summary svg:last-child { grid-column:3 }
+  .earth-center .sector small { grid-column:2;margin:0 }
+}
+@media (max-width:940px) {
+  .earth-hero { min-height:clamp(465px,56svh,580px) }
+  .earth-center .hero-copy h1 { font-size:6.45vw }
+  .earth-center .hero-description { font-size:16px;max-width:45vw }
+  .earth-planet { --diameter:72vw;left:88%;left:round(nearest,88%,1px);top:57%;top:round(nearest,57%,1px) }
+  .earth-summary { display:block }
+  .earth-summary>div { display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap }
+  .earth-summary dl { margin-top:14px;border-top:1px solid #ffffff20;padding-top:16px;align-items:stretch }
+  .earth-summary dl>div:first-child { border:0;padding-left:0 }
+  .earth-summary dl>div { justify-content:space-between }
+  .earth-description { font-size:14px }
+}
+@media (max-width:740px) {
+  .earth-hero { padding:clamp(153px,41vw,250px) 0 22px }
+  .earth-controls { top:10px;bottom:auto;gap:5px }
+  .earth-controls button { min-height:36px;min-width:36px;font-size:11px }
+  .earth-controls button[aria-pressed] { padding-inline:10px }
+  .earth-controls span { font-size:10px;margin-right:0;padding-inline:5px;line-height:1.25 }
+  .earth-field { transform:rotate(-40deg) }
+  .earth-planet { --diameter:115vw;left:74%;left:round(nearest,74%,1px);top:10vw;top:round(nearest,10vw,1px);transform:translateX(-50%) }
+  .earth-stage { inset-block-end:0 }
+  .earth-stage::after { content:'';position:absolute;inset:0;background:linear-gradient(transparent 15%,#06091088 32%,#060910f5 59%,var(--base) 83%) }
+  .earth-center .hero-caption { font-size:10px;letter-spacing:.16em }
+  .earth-center .hero-copy h1 { font-size:min(10.6vw,68px);margin:17px 0 }
+  .earth-center .hero-description { max-width:44ch;font-size:15px }
+  .earth-center .hero-actions { display:flex;gap:6px 16px;margin-top:18px }
+  .earth-center .hero-actions :is(button,a) { gap:6px;font-size:10px }
+  .earth-summary { padding:18px 16px }
+  .earth-summary p { font-size:11px }
+  .earth-center .earth-summary h2 { margin:0 }
+  .earth-summary dl>div { padding-inline:9px }
+  .earth-summary dt { display:block;font-size:12px }
+  .earth-summary dd { font-size:18px }
+  .earth-summary dt svg { display:none }
+  .earth-cards,.earth-center .briefgrid { grid-template-columns:1fr }
+  .earth-cards h3 { margin-top:16px }
+  .earth-heading { gap:6px;margin-bottom:14px }
+  .earth-notices pre { font-size:12px }
+  .earth-center .impact .sunart { opacity:.65 }
+  .earth-center .impact .forecast .kicker { max-width:65%;line-height:1.45 }
+  .earth-center .brief .area { font-size:16px }
+  .earth-center .sector div { padding-left:0 }
+}
+@media (max-width:370px) {
+  .earth-center .hero-actions { gap:6px 10px }
+  .earth-center .hero-actions button { padding-inline:9px }
+  .earth-center .hero-actions :is(button,a) { font-size:9px }
+  .earth-summary dl>div { padding-inline:6px }
+}

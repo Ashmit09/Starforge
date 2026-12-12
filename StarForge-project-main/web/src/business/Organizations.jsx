@@ -5,6 +5,7 @@ import {loadProfiles, rememberOrganization, saveProfile, selectedOrganization} f
 import {draftOf, industries, steps, toProfile, validateStep} from './profile'
 import {IndustryIcon, StepFields} from './Fields'
 import ProfileSummary from './ProfileSummary'
+import Demo from './Demo'
 import Dashboard, {Welcome} from './Dashboard'
 import './profiles.css'
 
@@ -159,6 +160,7 @@ function Profile({record, organizations, select, create, edit, back}) {
 export default function Organizations({now, mode:feed}) {
   const [selection, setSelection] = useState(()=>({id:selectedOrganization()}))
   const [data, setData] = useState(null)
+  const [scenario,setScenario]=useState(null)
   const [mode, setMode] = useState(null)
   const [failure, setFailure] = useState(null)
   const [confirmation, setConfirmation] = useState('')
@@ -199,8 +201,9 @@ export default function Organizations({now, mode:feed}) {
     <button type="button" className="bi-primary" onClick={()=>select(selection.id)}>Try again</button>
   </div>
   if (!data) return <p role="status" className="bi-message">Loading organization profiles…</p>
-  const actions = {select, edit:()=>open('edit'), create:()=>open('new')}
-  if (mode==='welcome') return <Welcome now={now} feed={feed} create={actions.create}/>
+  if (mode==='demo') return <Demo initial={scenario} exit={()=>open(data.record?'view':'welcome')}/>
+  const actions = {select, explore:industry=>{setScenario(industry??null);open('demo')}, edit:()=>open('edit'), create:()=>open('new')}
+  if (mode==='welcome') return <Welcome explore={actions.explore} now={now} feed={feed} create={actions.create}/>
   if (mode==='profile') return <Profile {...data} {...actions} back={()=>open('view')}/>
   if (mode==='view') return <>
     {confirmation && <div className="bi-saved" role="status"><CircleCheck size={18}/>{confirmation}</div>}

@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 import re
 
-from .findings import AssetReview, BusinessAssessment, Finding, Inputs, Relevance, RouteReview
+from .findings import AssetReview, BusinessAssessment, Finding, Inputs, Relevance, RouteReview, described
 from .profiles import Aviation
 
 
@@ -79,7 +79,7 @@ def _hf(data, routes, relevance):
         finding.implication = "Flare X-rays could increase HF absorption if the signal path is sunlit during the event."
     finding.monitoring.append("Check NOAA radio blackout reports against HF signal quality on the actual paths.")
     if data.context.readings and data.context.readings.R:
-        finding.monitoring.append("Compare the reported R event time with operational radio logs.")
+        finding.monitoring.append("Compare the NOAA R observation time with operational radio logs.")
     if air:
         finding.limitations.append("A scheduled interval does not supply aircraft positions along a route.")
         finding.missing_information.append("Timed flight waypoints and radio coverage")
@@ -188,7 +188,7 @@ def aviation(data: Inputs) -> BusinessAssessment:
         radiation.reason = "The current S reading is zero. Future particle conditions are unknown."
     elif eligible:
         radiation.missing_information.append("Route latitude information")
-    if not profile.industry_inputs.operational_categories:
+    if not described(profile.industry_inputs.operational_categories):
         radiation.missing_information.append("Aircraft or operational categories")
     else:
         radiation.preventive_considerations.append("Review applicable advisory procedures for the stated aircraft categories.")

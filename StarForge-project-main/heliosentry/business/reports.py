@@ -288,11 +288,10 @@ class GenerationStatus(Fields):
 
 
 def status(owner, org_id, assessment_id):
-    saved = assessment.retrieve(owner, org_id, assessment_id)
-    row = storage.read_report(owner, org_id, assessment_id)
-    latest = Metadata.model_validate({k: v for k, v in row.items() if k != "plan"}) if row else None
+    row = storage.report_metadata(owner, org_id, assessment_id)
+    latest = Metadata.model_validate(row) if row else None
     with _lock:
         running = assessment_id in _active
     state = "generating" if running else latest.generation_status if latest else "not_generated"
-    return GenerationStatus(assessment_id=saved.assessment_id, generation_status=state, latest=latest,
+    return GenerationStatus(assessment_id=assessment_id, generation_status=state, latest=latest,
                             message=ERRORS.get(latest.error_code) if latest else None)
