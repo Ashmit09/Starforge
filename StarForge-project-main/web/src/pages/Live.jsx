@@ -1,122 +1,123 @@
-import { useMemo, useState } from 'react'
-import { Activity, ArrowUpRight, RadioTower, ScanLine } from 'lucide-react'
-import { useApi, pct, utc, fluxClass } from '../api'
-import { Card, Gauge, Loading } from '../components/ui'
-import { FluxChart, ProbTimeline } from '../components/charts'
-import { Drivers, SunDisk, Watchlist } from '../components/panels'
-import { Status } from '../components/Readings'
+import {lazy,Suspense,useEffect,useRef,useState} from 'react'
+import {ArrowUpRight} from 'lucide-react'
+import {fmt,fluxClass,pct,utc,useApi} from '../api'
+import {Source,SourceGuide} from '../solar/Telemetry'
+import {Monitor} from '../intelligence/Monitor'
+import {Drivers,Forecast} from '../intelligence/Outlook'
+import {Solar,Readouts,Regions} from '../intelligence/Solar'
+import {Scales,Notices,Impacts} from '../intelligence/Conditions'
+import {outlook,bulletin} from '../intelligence/forecastData'
+import '../intelligence/live.css'
 
-function Measurements({ forecast }) {
-  const items = [
-    [Activity, 'GOES X-ray intensity', forecast?.flux_class, forecast ? forecast.flux_now.toExponential(2) + ' W/m²' : '0.1–0.8 nm passband'],
-    [ScanLine, 'Active regions', forecast?.srs_issued ? forecast.regions.length : null, forecast?.srs_issued ? 'NOAA SRS · ' + utc(forecast.srs_issued) : 'NOAA Solar Region Summary'],
-    [RadioTower, 'NOAA daily outlook', pct(forecast?.noaa?.m_today), 'Chance of M-class flares'],
-  ]
-  return <dl className="measurement-strip">
-    {items.map(([Icon, label, value, detail]) => <div key={label}>
-      <dt><Icon size={17} aria-hidden="true" />{label}</dt>
-      <dd><strong>{value ?? '—'}</strong><span>{detail}</span></dd>
-    </div>)}
-  </dl>
+const ProbTimeline=lazy(()=>import('../components/charts').then(m=>({default:m.ProbTimeline})))
+
+function visit(ref){
+  ref.current?.focus({preventScroll:true})
+  ref.current?.scrollIntoView({block:'start'})
 }
 
-function FluxReadings({ forecast, hours }) {
-  const flux = useApi('/api/flux?hours=' + hours, 60_000)
-  const series = flux.data
-  const flares = useMemo(() => forecast?.recent_flares.filter(f =>
-    f.flux >= 1e-5 && f.peak >= series?.t[0] && f.peak <= series?.t.at(-1)) ?? [], [forecast, series])
-  if (!series?.t.length) return <p className="chart-feedback" role="status">
-    {flux.error ? <>GOES data unavailable. <button onClick={flux.reload}>Retry</button></> : 'Waiting for GOES X-ray observations…'}
-  </p>
-  return <>
-    <FluxChart t={series.t} xrsb={series.xrsb} xrsa={series.xrsa} flares={flares} height={280} />
-    <p className="chart-caption">{flux.error ? 'Last available reading' : 'Last plotted reading'} · {utc(series.t.at(-1))}</p>
-  </>
-}
-
-function XrayChart({ forecast }) {
-  const [hours, select] = useState(24)
-  return <section className="pane xray-panel">
-    <div className="chart-heading">
-      <div><h2>Solar X-ray flux</h2><p>NOAA SWPC · GOES primary satellite</p></div>
-      <div className="segmented" role="group" aria-label="Flux chart period">
-        {[24, 72].map(value => <button key={value} type="button" aria-pressed={hours === value} onClick={() => select(value)}>{value} h</button>)}
-      </div>
-    </div>
-    <FluxReadings key={hours} forecast={forecast} hours={hours} />
-  </section>
-}
-
-export default function Live({ now, mode, model }) {
-  const forecast = now.data
-  const [historyOpen, setHistoryOpen] = useState(false)
-  return <div className="console-page">
-    <header className="page-heading split-heading">
-      <div>
-        <div className="eyebrow">HelioSentry / solar monitoring</div>
-        <h1>Live intelligence</h1>
-        <p className="study-intro">Track solar activity and see which observations shape the next 24-hour flare forecast.</p>
-      </div>
-      <a className="subtle-link" href="#impact">View Earth impact <ArrowUpRight size={16} aria-hidden="true" /></a>
+export default function Live({now,mode,model,embedded=false,sharedFlux,sharedScales}) {
+  const [hours,choose]=useState(24)
+  const [clock,tick]=useState(Date.now)
+  const [showHistory,expand]=useState(false)
+  const drivers=useRef(null),notices=useRef(null)
+  const alerts=useApi('/api/alerts',120000)
+  const scales=useApi(sharedScales?null:'/api/scales',60000)
+  const day=useApi(sharedFlux || hours===72?null:'/api/flux?hours=24',60000)
+  const wider=useApi(hours===72?'/api/flux?hours=72':null,60000)
+  const flux=hours===72?wider:sharedFlux||day
+  const f=now.data
+  const latest=alerts.data?.items?.[0]
+  const view=outlook(now,model,mode,clock)
+  useEffect(()=>{
+    const update=()=>tick(Date.now())
+    const id=setInterval(update,15000)
+    document.addEventListener('visibilitychange',update)
+    return ()=>{clearInterval(id); document.removeEventListener('visibilitychange',update)}
+  },[])
+  return <div className="lc">
+    <header className="lc-line lc-header">
+      {embedded?<a href="#live">Open live intelligence <ArrowUpRight size={16}/></a>:<h1>Live intelligence</h1>}
+      <span>{view.forecast?.model_run && <>Run {view.forecast.model_run.slice(0,8)} · </>}Last forecast update · <time dateTime={f?.generated}>{utc(f?.generated)}</time></span>
     </header>
-    <Status now={now} mode={mode} />
-    <div className="forecast-grid">
-      <section className="pane forecast-panel">
-        <div className="label">24-hour flare outlook</div>
-        {forecast ? <Gauge p={forecast.probability} level={forecast.level} size={200} /> :
-          <div className="empty-gauge" aria-label="Probability unavailable">—</div>}
-        <div>
-          <h2>M-class or stronger</h2>
-          <p>Chance that at least one M- or X-class flare peaks within the forecast window.</p>
-        </div>
-        <dl className="forecast-times">
-          <div><dt>Issued</dt><dd>{utc(forecast?.issued)}</dd></div>
-          <div><dt>Valid through</dt><dd>{utc(forecast?.valid_until)}</dd></div>
-        </dl>
-      </section>
-      <XrayChart forecast={forecast} />
+    <div className="lc-stage">
+      <Forecast now={now} view={view} inspect={()=>visit(drivers)}/>
+      <Solar now={now} embedded={embedded}/>
+      <Scales scales={sharedScales||scales} alerts={alerts} open={()=>visit(notices)}
+        latest={latest?bulletin(latest,clock):null}/>
     </div>
-    <Measurements forecast={forecast} />
-    <div className="forecast-grid">
-      <section className="pane">
-        <h2>Why this forecast?</h2>
-        {forecast?.drivers?.length ? <>
-          <p className="section-intro">The readings with the largest influence on the model at {utc(forecast.issued, false)}.</p>
-          <Drivers drivers={forecast.drivers} />
-        </> : <p role="status">Model explanations are currently unavailable.</p>}
-        <a className="subtle-link" href="#method">Learn how the model works <ArrowUpRight size={15} aria-hidden="true" /></a>
-      </section>
-      <section className="pane">
-        <h2>Active-region watchlist</h2>
-        <p className="section-intro">{forecast?.srs_issued ? 'NOAA Solar Region Summary · ' + utc(forecast.srs_issued) : 'Waiting for a NOAA region report.'}</p>
-        {forecast?.srs_issued && <div className="watchlist-layout">
-          {forecast.regions.length > 0 && <SunDisk regions={forecast.regions} size={160} />}
-          <Watchlist regions={forecast.regions} />
-        </div>}
-        <a className="subtle-link" href="#explorer">Open Solar Explorer <ArrowUpRight size={15} aria-hidden="true" /></a>
-      </section>
+    <Readouts now={now}/>
+    {view.state==='delayed' && <p className="lc-delay" role="status">
+      {f?.stale_sources?.length?'Delayed or missing feeds · '+f.stale_sources.join(', '):'Forecast refresh or model context could not be verified.'} Check source times below.
+    </p>}
+    <div className="lc-pair">
+      <Monitor flux={flux} hours={hours} setHours={choose} now={now}/>
+      <Notices alerts={alerts} clock={clock} target={notices}/>
     </div>
-    <details className="pane history-panel" onToggle={e => setHistoryOpen(e.currentTarget.open)}>
-      <summary>Forecast details and 30-day track record</summary>
-      {historyOpen && <History forecast={forecast} model={model} />}
+    <div className="lc-pair">
+      <Drivers view={view} target={drivers} embedded={embedded}/>
+      <div>
+        <Impacts/>
+        <Regions now={now}/>
+        <details>
+          <summary>Forecast inputs and source times</summary>
+          {Object.entries({xrays:'GOES X-rays',flares:'GOES flare reports',srs:'Solar Region Summary',regions:'Region outlook',probs:'NOAA daily probabilities'}).map(([key,label])=>
+            <Source key={key} meta={f?.sources?.[key]} label={label} error={now.error}/>)}
+          <Source label="NOAA observed scales" meta={(sharedScales||scales).data?.meta} error={(sharedScales||scales).error}/>
+          <p>GOES X-rays set the model input cutoff. Daily outlooks and observed NOAA scales are separate context.</p>
+          <SourceGuide/>
+        </details>
+      </div>
+    </div>
+    <Benchmark/>
+    <details onToggle={ev=>expand(ev.currentTarget.open)}>
+      <summary>Forecast details and 30-day history</summary>
+      {showHistory && <History forecast={view.forecast}/>}
     </details>
   </div>
 }
 
-function History({ forecast, model }) {
-  const history = useApi('/api/history?days=30', 300_000)
-  const archived = history.data?.archive
-  return <div className="mt-4 space-y-4">
-    {forecast && <dl className="ledger">
-      <div><dt>24-hour peak X-ray intensity</dt><dd>{fluxClass(forecast.flux_max_24h)}</dd></div>
-      <div><dt>Model alert threshold at issue time</dt><dd>{pct(forecast.threshold, 1)}</dd></div>
-      <div><dt>Model alert</dt><dd>{forecast.alert ? 'Triggered' : 'Below threshold'}</dd></div>
-      <div><dt>Model run</dt><dd title={model?.mlflow_run_id}>{model?.mlflow_run_id?.slice(0, 12) ?? '—'}</dd></div>
-      <div><dt>Validated forecast uncertainty interval</dt><dd>Unavailable</dd></div>
+function Benchmark(){
+  const skill=useApi('/api/skill')
+  const compare=useApi('/api/compare')
+  const hs=skill.data?.models?.HelioSentry
+  const refs=compare.data?.summary
+  return <section className="lc-benchmark">
+    <div className="lc-line"><h3>Historical performance</h3><a href="#skill">Calibration &amp; results ↗</a></div>
+    <p>Held-out model evaluation · {skill.data?.test_period?.map(t=>t.slice(0,10)).join(' to ')??(skill.error?'unavailable':'loading')} · Lower Brier scores are better.</p>
+    <dl>
+      <div><dt>Brier score</dt><dd>{fmt(hs?.Brier)}</dd></div>
+      <div><dt>Skill vs. persistence</dt><dd>{pct(hs?.BSS_persistence,1)}</dd></div>
+      <div><dt><a href="#noaa">Matched Brier · model / NOAA · 2023–24 ↗</a></dt>
+        <dd>{fmt(refs?.['HelioSentry (22:00 cut-off)']?.Brier)} / {fmt(refs?.['NOAA SWPC']?.Brier)}</dd></div>
+    </dl>
+    {skill.error && <button onClick={skill.reload}>Retry model results</button>}
+    {compare.error && <button onClick={compare.reload}>Retry NOAA comparison</button>}
+  </section>
+}
+
+function History({forecast:f}) {
+  const history=useApi('/api/history?days=30',300000)
+  const archive=history.data?.archive
+  const live=history.data?.live
+  return <>
+    {f && <dl className="ledger">
+      <div><dt>24-hour peak X-ray intensity</dt><dd>{fluxClass(f.flux_max_24h)}</dd></div>
+      <div><dt>Model threshold at issue</dt><dd>{pct(f.threshold,1)}</dd></div>
+      <div><dt>Model alert at issue</dt><dd>{f.alert==null?'—':f.alert?'Triggered':'Below threshold'}</dd></div>
     </dl>}
-    <Card title="Archived hourly forecasts and observed flares">
-      {archived ? <ProbTimeline t={archived.t} p={archived.p} baseline={archived.persistence} events={history.data.m_flares} /> :
-        <Loading what="forecast history" error={history.error} />}
-    </Card>
-  </div>
+    {history.error && <button onClick={history.reload}>History refresh failed · Retry</button>}
+    {!archive && !history.error && <p>Loading history…</p>}
+    <Suspense fallback={<p>Loading charts…</p>}>
+      {live?.t?.length>0 && <>
+        <h3>Logged forecasts</h3><p>Issued {utc(live.t[0])} – {utc(live.t.at(-1))}</p>
+        <ProbTimeline t={live.t} p={live.p}/>
+      </>}
+      {archive?.t?.length>0 && <>
+        <h3>Retrospective hourly evaluations</h3>
+        <p>Last 30 days of the test archive · {utc(archive.t[0])} – {utc(archive.t.at(-1))} · {archive.flare_source}</p>
+        <ProbTimeline t={archive.t} p={archive.p} baseline={archive.persistence} events={history.data.m_flares}/>
+      </>}
+    </Suspense>
+  </>
 }

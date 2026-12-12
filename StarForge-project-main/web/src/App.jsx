@@ -36,7 +36,8 @@ export default function App(){
    window.addEventListener('hashchange',nav);document.addEventListener('keydown',close);document.addEventListener('click',close)
    return ()=>{window.removeEventListener('hashchange',nav);document.removeEventListener('keydown',close);document.removeEventListener('click',close)}
  },[])
- const [tab,,Page]=sections.find(([key])=>'#'+key===hash)||sections[0]
+ const replayId=hash.match(/^#replay\/([a-z0-9_-]+)$/i)?.[1]
+ const [tab,,Page]=sections.find(([key])=>'#'+key===(replayId?'#replay':hash))||sections[0]
  const health=useApi('/api/health',30000),now=useApi('/api/now',60000),model=useApi('/api/model')
  const s=now.data,h=health.data
  const mode=!s?(now.error?'offline':'connecting'):Date.parse(s.valid_until)<=Date.now()?'expired':
@@ -65,7 +66,7 @@ export default function App(){
    </div></header>}
    <main id="main-content" tabIndex={-1} key={tab} className={tab==='home'?'':'frame inner'}>
     <Suspense fallback={<p role="status" className="notice">Loading {sections.find(s=>s[0]===tab)[1]}…</p>}>
-      <Page now={now} mode={mode} model={model.data}/>
+      <Page key={replayId} entry={hash} initialEvent={replayId} now={now} mode={mode} model={model.data}/>
     </Suspense>
    </main>
    <footer className="frame foot"><span>STARFORGE &nbsp; / &nbsp; SW-2 &nbsp; · &nbsp; Experimental forecast</span>

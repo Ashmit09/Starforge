@@ -1,0 +1,212 @@
+.journey #aviation {
+  --ice: #95e4ff;
+  --paper: #f9f7f1;
+  --inset: max(5.5vw, (100vw - 1600px)/2);
+  position: relative;
+  scroll-margin-top: 0;
+  color: var(--paper);
+}
+.aviation-view {
+  padding: 8rem var(--inset);
+  background: linear-gradient(100deg,#020611 0%,#030916b8 35%,transparent 62%),
+    linear-gradient(0deg,#020611ef,transparent 26%);
+}
+.aviation-caption, .aviation [data-air-label] {
+  font: 500 clamp(.63rem,.81vw,.8rem)/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .085em;
+  text-shadow: 0 1px 6px #030811, 0 0 15px #030811;
+}
+.aviation-caption { color: #cee2ef }
+.aviation-caption span { margin-inline: .37em }
+.aviation-copy { display: grid; gap: 3.5rem; margin-block: 3.5rem }
+.aviation .journey-kicker {
+  color: var(--ice);
+  display: flex;
+  align-items: center;
+  gap: .82rem;
+}
+.aviation .journey-kicker::before { content: ''; width: 2rem; height: 1px; background: currentColor }
+.aviation h2 {
+  font: 650 clamp(3.1rem,min(6.4vw,11.5svh),8.75rem)/.93 var(--editorial);
+  letter-spacing: -.069em;
+  margin: .19em 0 .26em;
+}
+.aviation-text {
+  max-width: 40ch;
+  font: 400 clamp(1rem,1.16vw,1.28rem)/1.52 var(--display);
+  color: #e2e9ef;
+}
+.flight-legend {
+  display: flex;
+  gap: .55rem 1.3rem;
+  margin-top: .8rem;
+  flex-wrap: wrap;
+  font: 500 .83rem/1.5 var(--display);
+}
+.flight-legend > * { display: flex; align-items: center; gap: .48rem }
+.flight-legend button {
+  min-height: 42px;
+  color: #c4d2df;
+  border-bottom: 1px solid #fff3;
+}
+.flight-legend button:is(:hover,[aria-pressed=true]) { color: #fff; border-color: currentColor }
+.flight-legend > *::before { content: ''; width: 1.55rem; border-top: 2px solid #ffa249 }
+.flight-legend > *:nth-child(2)::before { border-top: 2px dashed #54ebff }
+.flight-legend > *:last-child::before { border-top: 2px dotted #e0ebff }
+.aviation-nav { display: none }
+.aviation[data-animated=false] .aviation-view { background: #040813; padding-block: 6rem 1rem }
+.aviation[data-animated=false] [data-air-copy] {
+  display: grid;
+  grid-template-columns: 46% 50%;
+  column-gap: 4%;
+  align-content: center;
+}
+.aviation[data-animated=false] img {
+  grid-area: 1 / 2 / 5 / 3;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 776 / 520;
+  object-fit: cover;
+  align-self: center;
+}
+.aviation[data-animated=false] .journey-kicker { align-self: end }
+.aviation[data-animated=false] h2 { font-size: clamp(2.2rem,4.8vw,5.5rem) }
+@media (max-width: 800px) {
+  .aviation[data-animated=false] [data-air-copy] { display: block }
+  .aviation[data-animated=false] img { margin-bottom: 1.5rem }
+}
+.aviation[data-animated=true] { height: 740svh }
+.aviation[data-animated=true] .aviation-view {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100svh;
+  padding-block: max(84px,13svh) 5svh;
+}
+.aviation[data-animated=true] .aviation-copy {
+  align-items: center;
+  width: min(39vw,650px);
+  margin: 0;
+  gap: 0;
+}
+.aviation[data-animated=true] [data-air-copy] {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+.aviation[data-animated=true] [data-air-copy][aria-hidden=false] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .19s ease-out;
+}
+.aviation [data-air-label] {
+  position: absolute;
+  color: white;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(0,-100%);
+  padding: 0 0 1.4rem 1.2rem;
+  background: radial-gradient(ellipse,#0614306b,transparent 73%);
+}
+.aviation [data-air-label]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.62rem;
+  width: .83rem;
+  border-left: 1px solid;
+  border-top: 1px solid;
+}
+.aviation [data-air-label]::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: -3px;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  box-shadow: 0 0 7px #7be8ff;
+}
+.aviation [data-below=true] { transform: none; padding-block: 1.4rem 0 }
+.aviation [data-left=true] { translate: -100% 0; padding-inline: 0 1.2rem }
+.aviation [data-left=true]::before { left: auto; right: 0; border-left: 0; border-right: 1px solid }
+.aviation [data-left=true]::after { left: auto; right: -3px }
+.aviation [data-below=true]::before { top: 0; transform: scaleY(-1) }
+.aviation [data-below=true]::after { top: -3px }
+.aviation[data-animated=true] .aviation-nav {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  padding-top: .38rem;
+  background: linear-gradient(#ffffff42,#ffffff42) top/100% 1px no-repeat;
+}
+.aviation-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--ice);
+  transform-origin: left;
+  transform: scaleX(var(--distance,0));
+}
+.aviation-nav button {
+  position: relative;
+  min-height: 44px;
+  font: 500 clamp(.76rem,1vw,1.08rem)/1.2 var(--display);
+  color: #c0cedc;
+}
+.aviation-nav :is(button:hover,button[aria-current]) { color: var(--ice) }
+.aviation-nav button[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: calc(-.38rem - 3px);
+  left: 50%;
+  background: var(--ice);
+  border-radius: 50%;
+  width: .5rem;
+  height: .5rem;
+  box-shadow: 0 0 12px #89dbff;
+}
+@media (max-aspect-ratio: 1/1) {
+  .aviation[data-animated=true] .aviation-view {
+    padding-block: 82px 2svh;
+    background: linear-gradient(0deg,#020611 7%,#030b1aeb 28%,transparent 59%);
+  }
+  .aviation[data-animated=true] .aviation-copy {
+    align-self: end;
+    width: 100%;
+    margin-bottom: 3.7svh;
+  }
+  .aviation h2 { font-size: clamp(2.35rem,min(11vw,6.7svh),5rem); margin-block: .2em }
+  .aviation-text { font-size: clamp(.84rem,1.8svh,1.08rem); line-height: 1.42; max-width: 48ch }
+  .aviation-caption, .aviation [data-air-label] { font-size: .57rem; letter-spacing: .055em }
+  .aviation-nav button { font-size: clamp(.64rem,2.92vw,.86rem) }
+  .flight-legend { font-size: .72rem; gap: .6rem; margin-top: .7rem }
+  .flight-legend > *::before { width: 1.13rem }
+}
+@media (max-height: 660px) {
+  .aviation h2 { font-size: clamp(1.8rem,6svh,2.8rem) }
+  .aviation h2 br { display: none }
+  .aviation-text { font-size: .79rem; line-height: 1.35 }
+  .aviation .journey-kicker { font-size: .59rem }
+  .aviation[data-animated=true] .aviation-view { padding-block: 69px 1svh }
+  .aviation-caption, .aviation [data-air-label] { font-size: .56rem }
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .aviation[data-animated=true] .aviation-copy { width: 38vw }
+  .aviation .flight-legend { width: max-content; font-size: .64rem; gap: .5rem; margin-top: .55rem }
+  .aviation .flight-legend > * { gap: .26rem }
+  .aviation .flight-legend > *::before { width: 1rem }
+  .aviation .aviation-text { font-size: .75rem }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  .aviation[data-animated=true] .aviation-view { padding-block: 60px 0 }
+  .aviation .aviation-text { font-size: .7rem }
+  .aviation .flight-legend { margin-top: .2rem; font-size: .6rem }
+  .aviation .flight-legend > * { min-height: 34px }
+}

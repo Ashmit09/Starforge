@@ -1,60 +1,155 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { pct, utc } from '../api'
+import { useLayoutEffect, useMemo, useState } from 'react'
+import { pct, utc, useApi } from '../api'
+import { Gauge } from './PredictionEngine'
+import { engineData, featureUnit } from './engineData'
+import { localExplanation, meaning, signed, stops } from './shapData'
+import './shap.css'
 
-const stages = {
-  noaa: ['NOAA data', 'GOES X-ray flux, recent flare reports, and NOAA active-region summaries supply the observations.'],
-  features: ['Feature engineering', 'Observations are aligned to the forecast issue time. The model looks at flux levels and trends, recent flares, and properties of active regions.'],
-  lightgbm: ['LightGBM', 'The monotone boosted-tree model learns nonlinear relationships among the input features.'],
-  logistic: ['Logistic regression', 'A linear model independently estimates the probability from the same prepared inputs.'],
-  mean: ['Ensemble mean', 'The two models run in parallel. HelioSentry averages their probabilities before calibration.'],
-  iso: ['Isotonic calibration', 'A monotonic calibration maps the ensemble estimate to a probability using earlier forecast outcomes.'],
-  forecast: ['Flare probability', 'The result is the chance of at least one M-class or stronger flare in the next 24 hours.'],
+const headings=['Inside the score.','Pushing higher.','Pulling lower.','One feature.','The balance.','Back to probability.']
+const tone=n=>n>0?'higher':n<0?'lower':'neutral'
+const value=row=>row.value==null ? 'Missing' : Number(row.value.toPrecision(5))+' '+featureUnit(row.name)
+
+function seek(event,i) {
+  const section=event.currentTarget.closest('section')
+  const travel=section.offsetHeight-section.firstElementChild.offsetHeight
+  window.scrollTo({top:window.scrollY+section.getBoundingClientRect().top+travel*(i+.5)/stops.length,behavior:'smooth'})
 }
 
-export function PredictionFlow({ model }) {
-  const [key, setKey] = useState('noaa')
-  return <div className="prediction-flow">
-    <motion.div className="engine-map" initial={{ opacity: .45 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-      <svg className="engine-edges" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M170 130 H215 M350 130 C375 130 367 55 411 55 M350 130 C375 130 367 205 411 205 M572 55 C600 55 592 130 635 130 M572 205 C600 205 592 130 635 130 M732 130 H770 M875 130 H904" />
-        <path className="engine-stream" d="M170 130 H215 M350 130 C375 130 367 55 411 55 M350 130 C375 130 367 205 411 205 M572 55 C600 55 592 130 635 130 M572 205 C600 205 592 130 635 130 M732 130 H770 M875 130 H904" />
-      </svg>
-      {Object.entries(stages).map(([id, [name]]) =>
-        <button type="button" key={id} data-node={id} aria-pressed={key === id} onClick={() => setKey(id)}>{name}</button>)}
-    </motion.div>
-    <div className="engine-detail" aria-live="polite">
-      <h3>{stages[key][0]}</h3><p>{stages[key][1]}</p>
-      {model?.n_features && <small>{model.n_features} model inputs · {model.horizon_h}-hour forecast horizon</small>}
-    </div>
+export function Bars({rows,max,open,global=false}) {
+  return <div className="impact-bars" data-global={global}>
+    {rows.map(r=><button key={r.name} type="button" onClick={event=>open(event,r.name)}
+      data-tone={global?'neutral':tone(r.impact)}>
+      <span>{r.label}</span>
+      <span className="impact-track"><i style={{width:(max?Math.abs(r.impact)/max:0)*(global?100:50)+'%'}}/></span>
+      <strong>{global ? r.impact.toPrecision(3) : signed(r.impact)}</strong>
+    </button>)}
+    {!rows.length && <small>No contributions in this direction.</small>}
   </div>
 }
 
-export function Attribution({ forecast, mode }) {
-  const [feature, setFeature] = useState('')
-  const drivers = (forecast?.drivers ?? []).filter(row => Number.isFinite(row.impact))
-  const selected = drivers.find(row => row.feature === feature) ?? drivers[0]
-  const max = Math.max(...drivers.map(row => Math.abs(row.impact)), .01)
-  return <div className="shap-experience">
-    <div className="shap-forecast">
-      <span className="journey-kicker">{mode === 'live' ? 'Current forecast' : forecast ? 'Last available forecast' : 'Forecast unavailable'}</span>
-      <strong>{pct(forecast?.probability, 1)}</strong>
-      <p>M-class or stronger · 24 hours</p>
-      {forecast && <time dateTime={forecast.issued}>{utc(forecast.issued)}</time>}
+export function Explorer({local,selected,pick,global,setGlobal,importance}) {
+  const {data,error,reload}=importance
+  const rankings=global && Array.isArray(data) ? data.filter(r=>r && typeof r.feature==='string').map(r=>({
+    name:r.feature,label:r.label,impact:r.mean_abs_shap,
+  })).filter(r=>Number.isFinite(r.impact)&&r.impact>=0).sort((a,b)=>b.impact-a.impact) : []
+  const current=rankings.find(r=>r.name===selected.name)
+  const direction=selected.impact>0?'Raises':selected.impact<0?'Lowers':'No change to'
+  return <>
+    <div className="scope-switch" role="group" aria-label="Explanation scope">
+      <button aria-pressed={!global} onClick={()=>setGlobal(false)}>This forecast</button>
+      <button aria-pressed={global} onClick={()=>setGlobal(true)}>Global importance</button>
     </div>
-    <div className="shap-graph">
-      {selected ? <>
-        <div className="shap-axis"><span>Lower score</span><span>Higher score</span></div>
-        {drivers.map(row => <button key={row.feature} type="button" aria-pressed={row === selected}
-          onClick={() => setFeature(row.feature)} className="shap-row">
-          <span>{row.label}</span>
-          <span className="shap-track" aria-hidden="true"><i className={row.impact < 0 ? 'negative' : 'positive'}
-            style={{ width: (Math.abs(row.impact) / max * 48) + '%' }} /></span>
-          <span>{row.impact > 0 ? '+' : ''}{row.impact.toFixed(3)}</span>
-        </button>)}
-        <p className="shap-selected" aria-live="polite"><strong>{selected.label}</strong> · {selected.text}</p>
-      </> : <p role="status">SHAP contributions appear when a forecast with explanations is available.</p>}
-      <p className="journey-note">Signed contributions are averaged across models on the log-odds scale. The final probability is calibrated separately.</p>
-    </div>
+    <select aria-label="Explore a feature" value={selected.name} onChange={e=>pick(e.target.value)}>
+      {local.rows.map(row=><option key={row.name} value={row.name}>{row.label} · {row.name}</option>)}
+    </select>
+    <p>{meaning(selected.name)}</p>
+    {global ? <>
+      <small>6,000 test hours · Mean absolute SHAP in log-odds. Magnitude only, with no direction.</small>
+      {rankings.length ? <>
+        <p>{current ? 'Selected feature · '+current.impact.toPrecision(3)+' mean |SHAP|' : 'Feature unavailable'}</p>
+        <Bars global rows={rankings.slice(0,4)} max={rankings[0].impact} open={(_,name)=>pick(name)}/>
+      </> : <small role="status">{error || data ? <button onClick={reload}>Global importance unavailable · Retry</button> : 'Loading global importance…'}</small>}
+    </> : <>
+      <dl className="prediction-rows">
+        <div><dt>Feature value</dt><dd>{value(selected)}</dd></div>
+        <div><dt>Tree SHAP / Linear SHAP</dt><dd>{signed(selected.tree)} / {signed(selected.lr)}</dd></div>
+        <div><dt>{direction} the mean score</dt><dd data-tone={tone(selected.impact)}>{signed(selected.impact)}</dd></div>
+      </dl>
+      <small>{local.total ? pct(Math.abs(selected.impact)/local.total,2) : '—'} of total absolute influence · log-odds</small>
+    </>}
+  </>
+}
+
+function Copy({step,view,local,open,explorer}) {
+  const {forecast,trace,loading}=view
+  if (!local && step!==5) return <p role="status">{loading ? 'Loading SHAP explanations…' : 'Explanation unavailable for this forecast.'}</p>
+  if (step===0) return <>
+    <p>SHAP assigns a signed contribution to each of {local.rows.length} inputs. Here we average the two models’ contributions in log-odds.</p>
+    <Bars rows={local.rows.slice(0,4)} max={local.max} open={open}/>
+    <small>Top influences · Choose a bar to inspect its value. Model contributions do not establish causation.</small>
+  </>
+  if (step===1 || step===2) return <>
+    <p>{step===1?'Amber bars raise the mean model score.':'Blue bars lower the mean model score.'} Length shows impact relative to the largest absolute contribution.</p>
+    <Bars rows={(step===1?local.up:local.down).slice(0,5)} max={local.max} open={open}/>
+    <small>Signed SHAP · log-odds. Ring segments show each input’s share of total absolute influence.</small>
+  </>
+  if (step===3) return <Explorer local={local} {...explorer}/>
+  if (step===4) return <>
+    <p>Start at the average of the two baseline scores. Add every contribution to recover the mean of the two model log-odds.</p>
+    <dl className="prediction-rows">
+      <div><dt>Baseline</dt><dd>{signed(local.baseline)}</dd></div>
+      <div><dt>All positive</dt><dd data-tone="higher">{signed(local.plus)}</dd></div>
+      <div><dt>All negative</dt><dd data-tone="lower">{signed(local.minus)}</dd></div>
+      <div><dt>Mean score</dt><dd>{signed(local.score)}</dd></div>
+    </dl>
+    <small>Rounded values · A score change is not a percentage-point change.</small>
+  </>
+  if (!forecast) return <p role="status">{loading?'Loading forecast…':'Forecast unavailable.'}</p>
+  return <>
+    <p>HelioSentry averages the two probabilities, then calibrates that mean. The SHAP breakdown explains the model scores before these steps.</p>
+    {trace && <dl className="prediction-rows">
+      <div><dt>Tree / Logistic</dt><dd>{pct(trace.lightgbm,2)} / {pct(trace.logistic,2)}</dd></div>
+      <div><dt>Mean → Calibrated</dt><dd>{pct(trace.raw,2)} → {pct(forecast.probability,2)}</dd></div>
+    </dl>}
+    <small>M-class or stronger within 24 hours · Valid through {utc(forecast.valid_until)}</small>
+    {!local && <small>SHAP explanation unavailable.</small>}
+    <a href="#live" className="journey-link">Full forecast ↗</a>
+  </>
+}
+
+function Focus({step,local,selected,forecast,global}) {
+  if (step===5) return <Gauge probability={forecast?.probability}/>
+  if (!local) return null
+  if (step===3 && global) return <div className="shap-center"><span>Test sample</span><strong>6,000</strong><span>hourly rows</span></div>
+  const n=[null,local.plus,local.minus,selected.impact,local.score][step]
+  return <div className="shap-center" data-tone={tone(n)}>
+    <span>{['Local SHAP','Positive sum','Negative sum',selected.name,'Mean score'][step]}</span>
+    <strong>{step===0 ? local.rows.length : signed(n)}</strong>
+    <span>{step===0?'inputs':'log-odds'}</span>
   </div>
+}
+
+export function Attribution({now,mode,model,rendering,shapRef}) {
+  const view=useMemo(()=>engineData(now,model),[now,model])
+  const local=useMemo(()=>localExplanation(view),[view])
+  const [name,pick]=useState('')
+  const [global,showGlobal]=useState(false)
+  const [requested,request]=useState(false)
+  const importance=useApi(requested?'/api/importance':null)
+  function setGlobal(active) {
+    if (active) request(true)
+    showGlobal(active)
+  }
+  const selected=local?.rows.find(row=>row.name===name) ?? local?.rows[0]
+  useLayoutEffect(()=>{shapRef.current={local,selected,global}},[local,selected,global,shapRef])
+  const open=(event,id)=>{
+    pick(id)
+    setGlobal(false)
+    if(rendering) seek(event,3)
+    else document.getElementById('inspect-shap').scrollIntoView({block:'center'})
+  }
+  const {forecast}=view
+  const status=!forecast ? (view.loading?'Loading':'Unavailable') : mode==='expired'?'Expired':mode==='live'&&!forecast.stale?'Current':'Delayed'
+  return <section id="shap-explained" data-flight data-animated={rendering} tabIndex={-1} aria-label="SHAP explainability">
+    <div className="prediction-view">
+      <header className="prediction-status">
+        <span>SHAP · {forecast?.model_run?.slice(0,8) ?? 'HelioSentry'}</span>
+        <span data-live={status==='Current'}>{status}{forecast && ' · Issued '+utc(forecast.issued)}</span>
+        {local && <time dateTime={local.explained_at}>Explained {local.explained_at.slice(0,19).replace('T',' ')} UTC</time>}
+        {now.error && <button onClick={now.reload}>Retry</button>}
+      </header>
+      {stops.map((label,i)=><article key={label} data-shap={i} id={i===3?'inspect-shap':undefined}>
+        <div className="instrument">
+          <Focus step={i} local={local} selected={selected} forecast={forecast} global={global}/>
+        </div>
+        <div className="prediction-copy">
+          <div className="journey-kicker">0{i+1} / 06 · {i===3 && global?'Global importance':'Forecast explanation'}</div>
+          <h2>{headings[i]}</h2>
+          <Copy step={i} view={view} local={local} open={open} explorer={{selected,pick,global,setGlobal,importance}}/>
+        </div>
+      </article>)}
+      <nav aria-label="Explanation stages">{stops.map((label,i)=>
+        <button type="button" key={label} onClick={event=>seek(event,i)}>{label}</button>)}</nav>
+    </div>
+  </section>
 }

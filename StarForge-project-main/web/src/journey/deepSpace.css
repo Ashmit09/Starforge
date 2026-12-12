@@ -1,0 +1,187 @@
+.journey #deep-space {
+  --starlight: #ffcb95;
+  --gutter: max(5.5vw, (100vw - 1600px)/2);
+  position: relative;
+  scroll-margin-top: 0;
+  color: #f9f6f0;
+}
+.cosmos-view {
+  padding: 6rem var(--gutter);
+  background: #050508;
+}
+.cosmos-note, .cosmos-label {
+  font: 500 clamp(.62rem,.81vw,.8rem)/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .085em;
+  color: #d0d6df;
+  text-shadow: 0 1px 6px #030811,0 0 12px #030811;
+}
+.cosmos-note span { color: var(--starlight); margin-inline: .2em }
+.cosmos-copy { display: grid; gap: 4rem; margin: 3rem 0 }
+.cosmos-copy .journey-kicker {
+  color: var(--starlight);
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+}
+.cosmos-copy .journey-kicker::before { content: ''; width: 2rem; height: 1px; background: currentColor }
+.cosmos-copy h2 {
+  font: 650 clamp(2.1rem,min(7.45vw,12svh),9rem)/.92 var(--editorial);
+  letter-spacing: -.075em;
+  margin: .23em 0 .27em;
+}
+.cosmos-text {
+  font: 400 clamp(1rem,1.15vw,1.28rem)/1.52 var(--display);
+  color: #e0e3eb;
+  max-width: 39ch;
+}
+.cosmos-copy a {
+  display: inline-block;
+  color: var(--starlight);
+  margin-top: 1.1rem;
+  font-size: .9rem;
+  border-bottom: 1px solid #ffcb9566;
+}
+.cosmos-label {
+  position: absolute;
+  white-space: nowrap;
+  padding: 0 0 1.25rem 1.15rem;
+  transform: translateY(-100%);
+  color: #f8eedf;
+  text-shadow: 0 2px 6px #030811,0 0 12px #000;
+  pointer-events: none;
+}
+.cosmos-label::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.56rem;
+  width: .75rem;
+  border-left: 1px solid;
+  border-top: 1px solid;
+}
+.cosmos-label::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: -3px;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  box-shadow: 0 0 10px var(--starlight);
+}
+.cosmos-label[data-left=true] { translate: -100% 0; padding-inline: 0 1.15rem }
+.cosmos-label[data-left=true]::before { left: auto; right: 0; border-left: 0; border-right: 1px solid }
+.cosmos-label[data-left=true]::after { left: auto; right: -3px }
+.cosmos-view nav { display: none }
+.deep-space[data-animated=false] [data-space-stop] {
+  display: grid;
+  grid-template-columns: 46% 50%;
+  column-gap: 4%;
+  align-content: center;
+}
+.deep-space[data-animated=false] img {
+  grid-area: 1 / 2 / 5 / 3;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 776 / 520;
+  object-fit: cover;
+  align-self: center;
+}
+.deep-space[data-animated=false] .journey-kicker { align-self: end }
+.deep-space[data-animated=false] h2 { font-size: clamp(2.2rem,5vw,5.5rem) }
+.deep-space[data-animated=true] { height: 740svh }
+.deep-space[data-animated=true] .cosmos-view {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100svh;
+  padding-block: max(84px,13svh) 5svh;
+  background: linear-gradient(90deg,#050508ed,#05060b98 31%,transparent 56%),
+    linear-gradient(0deg,#050508f2,transparent 22%);
+}
+.deep-space[data-animated=true] .cosmos-copy {
+  margin: 0;
+  gap: 0;
+  align-items: center;
+  width: min(39vw,680px);
+}
+.deep-space[data-animated=true] [data-space-stop] {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+.deep-space[data-animated=true] [aria-hidden=false] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .21s ease-out;
+}
+.deep-space[data-animated=true] nav {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  padding-top: .38rem;
+  background: linear-gradient(#ffffff42,#ffffff42) top/100% 1px no-repeat;
+}
+.cosmos-view nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--starlight);
+  transform-origin: left;
+  transform: scaleX(var(--passage,0));
+}
+.cosmos-view nav button {
+  min-height: 44px;
+  position: relative;
+  font: 500 clamp(.76rem,1vw,1.08rem)/1.2 var(--display);
+  color: #c6cfdb;
+}
+.cosmos-view nav :is(button:hover,button[aria-current]) { color: var(--starlight) }
+.cosmos-view nav button[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: calc(-.38rem - 3px);
+  left: 50%;
+  border-radius: 50%;
+  width: .5rem;
+  height: .5rem;
+  background: var(--starlight);
+  box-shadow: 0 0 12px #ffc888;
+}
+@media (max-width:800px) {
+  .deep-space[data-animated=false] [data-space-stop] { display: block }
+  .deep-space[data-animated=false] img { margin-bottom: 1.5rem }
+}
+@media (max-aspect-ratio:1/1) {
+  .deep-space[data-animated=true] .cosmos-view {
+    padding-block: 82px 2svh;
+    background: linear-gradient(0deg,#050508 7%,#05060bdd 25%,transparent 54%);
+  }
+  .deep-space[data-animated=true] .cosmos-copy {
+    align-self: end;
+    width: 100%;
+    margin-bottom: 4svh;
+  }
+  .cosmos-copy h2 { font-size: clamp(2.4rem,min(13vw,7svh),5rem) }
+  .cosmos-copy br { display: none }
+  .cosmos-text { font-size: clamp(.84rem,1.8svh,1.08rem); line-height: 1.42; max-width: 45ch }
+  .cosmos-note,.cosmos-label { font-size: clamp(.48rem,2.2vw,.65rem); letter-spacing: .04em }
+  .cosmos-view nav button { font-size: clamp(.6rem,2.85vw,.86rem) }
+}
+@media (max-height:660px) {
+  .deep-space[data-animated=true] .cosmos-view { padding-block: 68px 1svh }
+  .cosmos-copy h2 { font-size: clamp(1.7rem,6svh,2.8rem) }
+  .cosmos-copy br { display: none }
+  .cosmos-text { font-size: .78rem; line-height: 1.35 }
+  .cosmos-copy .journey-kicker,.cosmos-label { font-size: .56rem }
+  .cosmos-copy a { margin-top: .5rem; font-size: .75rem }
+}
+@media (max-height:440px) and (orientation:landscape) {
+  .cosmos-text { font-size: .7rem }
+  .cosmos-note { font-size: .52rem }
+}

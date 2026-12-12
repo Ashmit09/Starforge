@@ -16,13 +16,18 @@ export function useApi(path, refreshMs = 0) {
     pending.current?.abort()
     const request = new AbortController()
     pending.current = request
+    const deadline = setTimeout(() => {
+      if (request.signal.aborted) return
+      request.abort()
+      setError('Request timed out')
+    }, 30_000)
     getJSON(path, request.signal).then(d => {
       if (request.signal.aborted) return
       setData(d)
       setError(null)
     }).catch(e => {
       if (!request.signal.aborted) setError(e.message)
-    })
+    }).finally(() => clearTimeout(deadline))
   }, [path])
   useEffect(() => {
     load()
@@ -62,6 +67,7 @@ export const fmt = (v, d = 3) => (v == null || Number.isNaN(v) ? '–' : Number(
 export function utc(iso, withDate = true) {
   if (!iso) return '–'
   const d = new Date(iso)
+  if (!Number.isFinite(d.getTime())) return '–'
   const t = d.toISOString()
   return withDate ? `${t.slice(0, 10)} ${t.slice(11, 16)} UTC` : `${t.slice(11, 16)} UTC`
 }

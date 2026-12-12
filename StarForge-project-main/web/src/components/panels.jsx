@@ -75,7 +75,7 @@ export function SunDisk({ regions = [], size = 260 }) {
 }
 
 export function Watchlist({ regions = [] }) {
-  if (!regions.length) return <p className="text-sm text-muted">No numbered sunspot regions on the disk today.</p>
+  if (!regions.length) return <p className="text-sm text-muted">No numbered sunspot regions in this report.</p>
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm tabular">
@@ -84,7 +84,7 @@ export function Watchlist({ regions = [] }) {
             <th className="py-1.5 pr-3">Region</th><th className="pr-3">Location</th><th className="pr-3">McIntosh</th>
             <th className="pr-3">Magnetic</th><th className="pr-3 text-right">Area</th>
             <th className="pr-3 text-right" title="Historical M-flare rate for this McIntosh + magnetic class (1996-2021)">Class rate</th>
-            <th className="text-right">NOAA</th>
+            <th className="text-right">NOAA M</th>
           </tr>
         </thead>
         <tbody>

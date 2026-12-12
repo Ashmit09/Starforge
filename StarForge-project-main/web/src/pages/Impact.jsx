@@ -2,7 +2,9 @@ import { useLayoutEffect, useRef } from 'react'
 import { ArrowUpRight, RadioTower, Satellite, Zap } from 'lucide-react'
 import { briefingMarkup, updateBriefing } from '../briefing'
 import { Status } from '../components/Readings'
-import { useApi, utc } from '../api'
+import { status } from '../solar/telemetryData'
+import { Bulletins, ScaleNote } from '../solar/Telemetry'
+import { useApi } from '../api'
 
 const scales = [
   ['R', RadioTower, 'Radio blackouts', 'Flare X-rays can interrupt high-frequency radio on the sunlit side of Earth, including some aviation and maritime routes.'],
@@ -42,9 +44,7 @@ export default function Impact({ now, mode }) {
     <section aria-labelledby="scale-heading">
       <div className="chart-heading">
         <div><h2 id="scale-heading">NOAA space-weather scales</h2>
-          <p className="muteline" role="status">{observed.data ?
-            (observed.error ? 'Last available NOAA report · ' : 'Observed · ') + utc(observed.data.observed) :
-            observed.error ? 'NOAA scales unavailable.' : 'Retrieving NOAA scale status…'}</p></div>
+          <p className="muteline" role="status"><ScaleNote scales={observed}/></p></div>
         <a className="subtle-link" href="https://www.spaceweather.gov/noaa-scales-explanation">Scale definitions <ArrowUpRight size={15} aria-hidden="true" /></a>
       </div>
       <div className="impact-scales">
@@ -55,7 +55,12 @@ export default function Impact({ now, mode }) {
           <h3>{title}</h3><p>{description}</p>
         </article>)}
       </div>
+      <p className="scale-context">NOAA rates each phenomenon separately on a scale from 0 to 5. These levels describe global conditions. Local impacts vary.</p>
+      {observed.data && <p className="impact-outlook">{observed.data.outlook
+        ? <>NOAA SWPC geomagnetic forecast for {observed.data.outlook.date} UTC · G{observed.data.outlook.G} · {status(observed.data.meta,observed.error)}</>
+        : 'Geomagnetic outlook unavailable.'}</p>}
     </section>
+    <Bulletins/>
     <Status now={now} mode={mode} />
     <div ref={ref} className="impact" hidden={!forecast} />
   </div>

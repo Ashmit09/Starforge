@@ -1,0 +1,62 @@
+.source-line { display: block; margin: .48rem 0; font: .73rem/1.55 var(--mono); color: #bcc2cb; overflow-wrap: anywhere }
+.source-line a, .source-guide a, .swpc-bulletins button, .sdo-loading :is(a,button) { text-decoration: underline; text-underline-offset: .2em }
+.source-line[data-status=current] a { color: #a4dacc }
+.source-line:is([data-status=delayed],[data-status=archive]) { color: #ffc083 }
+.source-guide { margin-top: 1.4rem; border-block: 1px solid #ffffff29; color: #ccc8c6; padding: 1rem 0; max-width: 75ch; font-size: .91rem; line-height: 1.55 }
+.source-guide p { margin-block: .8rem }
+.source-guide summary,.swpc-bulletins summary { color: #f5e7d9; cursor: pointer }
+.swpc-bulletins { padding-block: 1rem; line-height: 1.55 }
+.swpc-bulletins > p { color: #bdc4d2; font-size: .9rem; margin: .55rem 0 }
+.swpc-bulletins details { border-top: 1px solid #ffffff23; padding: .73rem 0 }
+.swpc-bulletins summary time { display: inline-block; font: .79rem/1.65 var(--mono); color: #9ad4ee; margin-right: 1rem }
+.swpc-bulletins pre { padding: .9rem; font: .8rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #ced6dc }
+.xrs-trace { width: min(100%,470px); color: #d3c9c5; font-size: .83rem }
+.xrs-value { display: flex; flex-wrap: wrap; column-gap: .8rem; align-items: baseline }
+.xrs-value strong { font: 600 clamp(1.52rem,2.65vw,2.5rem)/1.26 var(--editorial); letter-spacing: -.04em; color: var(--light) }
+.xrs-value span { font-family: var(--mono); color: var(--amber) }
+.xrs-trace svg { margin-top: .9rem; width: 100%; color: var(--amber); display:block }
+.xrs-trace text { fill: #c4bdba; font: 12px var(--mono) }
+.trace-times { display:flex; justify-content:space-between; margin: .2rem 0 .67rem 10%; font: .69rem var(--mono); color: #c4bdba }
+.observation .sdo-disk { display: block; width: min(100%,540px); aspect-ratio: 1; margin-inline:auto; overflow:hidden; background:black; cursor:zoom-in; padding:0 }
+.observation .sdo-disk[aria-pressed=true] { cursor:zoom-out }
+.observation .sdo-disk img { width:100%; height:auto }
+.observation .sdo-loading { min-height: 10rem; display:grid; align-content:center }
+.observations-chapter .flight-copy { pointer-events: auto }
+.observations-chapter .flight-copy > .journey-link { margin-top:.3rem }
+.observations-chapter .flight-readout .journey-link { margin-top:.3rem }
+.xrs-trace .source-line { margin-top:.65rem }
+.source-line time { white-space:nowrap }
+.observations-chapter .observation figcaption time { white-space:normal }
+.impact-scales + .scale-context { margin-block:1rem .45rem; color:var(--muted); font-size:.9rem; line-height:1.6 }
+.impact-outlook { color:var(--ice); font: .8rem/1.6 var(--mono) }
+.observations-chapter .flight-copy h2 { font-size:clamp(3rem,min(6.4vw,10svh),6rem); margin-block:.7rem 1.1rem }
+.observations-chapter .observation { font-size:.79rem; line-height:1.45; color:var(--subdued) }
+.observations-chapter .observation .tools { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:0 0 .5rem }
+.observations-chapter .observation .tools button { color:var(--subdued); background:transparent; font: .75rem/1.4 var(--mono); padding:.43rem 0; border:0; border-radius:0 }
+.observations-chapter .observation .tools button[aria-pressed=true] { color:var(--amber); text-decoration:underline; text-underline-offset:.25rem }
+.observations-chapter .observation figure { display:flex; align-items:center; gap:1rem }
+.observations-chapter .sdo-disk { width: min(43%,12.5rem); flex-shrink:0; border-radius:50% }
+.observations-chapter .sdo-disk[aria-pressed=true] { border-radius: 4px }
+.observations-chapter .observation figcaption { font-size:.72rem; margin:0 }
+.observations-chapter .observation p { margin:.6rem 0 }
+.observations-chapter .observation a,.flare-link { color:var(--amber) }
+.flare-link { font: .85rem var(--mono); text-align:left; text-decoration:underline; text-underline-offset:.2rem }
+.air-conditions { display:block; width:fit-content; font-size:clamp(.65rem,.8vw,.8rem); color:#a9d7eb; margin-top:.37rem; letter-spacing:.025em; text-transform:none }
+@media(max-width:739px) {
+  .journey .observations-chapter::before { background:linear-gradient(0deg,#050508 10%,#050508cd 54%,transparent 88%) }
+  .observations-chapter .flight-copy { position:relative; isolation:isolate; text-shadow:0 1px 5px #000 }
+  .observations-chapter .flight-copy::before {
+    content:''; position:absolute; z-index:-1; inset:-5rem -5vw -2rem; pointer-events:none;
+    background:linear-gradient(0deg,transparent,#05050888 55%,#050508be 75%,transparent)
+  }
+  .observations-chapter .flight-copy h2 { font-size:clamp(2.65rem,11vw,4rem) }
+  .aviation-caption .air-conditions { letter-spacing:0; font-size:clamp(.58rem,2.57vw,.7rem) }
+  .observations-chapter .flight-options { gap:.2rem .75rem; font-size:.84rem }
+  .observations-chapter .observation figure { gap:.6rem }
+  .observations-chapter .observation figcaption { font-size:.7rem }
+  .source-line { font-size:.68rem }
+}
+@media(max-height:440px) and (orientation:landscape) {
+  .aviation-caption { position:relative }
+  .aviation-caption .air-conditions { max-width:46vw; font-size:.51rem; margin-top:.17rem }
+}

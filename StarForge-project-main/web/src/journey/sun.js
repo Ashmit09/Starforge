@@ -54,9 +54,9 @@ export function createSun({ coarse = false, onReady, onError, loader = new Textu
   filament.forceSinglePass = true
   layer(pathGeometry(sparks), sparkVertex, sparkFragment, glow, Points)
 
-  function update(dt, pixels = 1) {
+  function update(dt, pixels = 1, replayTime) {
     if (disposed) return
-    elapsed += limit(dt, 0, .1) * limit(settings.animationIntensity, 0, 3)
+    elapsed = replayTime ?? elapsed + limit(dt, 0, .1) * limit(settings.animationIntensity, 0, 3)
     body.rotation.y = settings.rotation
     group.scale.setScalar(limit(settings.scale, .05, 8))
     uniforms.seconds.value = elapsed

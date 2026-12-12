@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config as C
 from .live import LiveEngine
+from .feeds import now as utc_now
 from .observations import router as observations
 
 log = logging.getLogger("heliosentry")
@@ -27,9 +28,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 
 POLL_S = int(os.environ.get("HELIO_POLL_SECONDS", "60"))
 STATE: dict = {"engine": None, "error": None}
+_cycle_lock = threading.Lock()
 
 
 def _job():
+    if not _cycle_lock.acquire(blocking=False):
+        return
     try:
         s = STATE["engine"].cycle()
         STATE["error"] = None
@@ -37,6 +41,8 @@ def _job():
     except Exception as e:  # keep serving the last good snapshot
         STATE["error"] = repr(e)
         log.exception("forecast cycle failed")
+    finally:
+        _cycle_lock.release()
 
 
 @asynccontextmanager
@@ -87,12 +93,26 @@ def _clean(o):
     return o
 
 
+def _freshness(meta):
+    expires = meta.get("expires_at")
+    if meta["status"] == "current" and expires and pd.Timestamp(expires) < utc_now():
+        return {**meta, "status": "delayed"}
+    return meta
+
+
+def _snapshot(snap):
+    sources = {k: _freshness(v) for k, v in snap["sources"].items()}
+    stale = [key for key, info in sources.items() if info["status"] != "current"]
+    return {**snap, "sources": sources, "stale": bool(stale), "stale_sources": stale,
+            "data_age_min": (utc_now()-pd.Timestamp(snap["issued"])).total_seconds()/60}
+
+
 @app.get("/api/health")
 def health():
     e = STATE["engine"]
     snap = e.snapshot if e else None
     return {"ok": snap is not None, "error": STATE["error"], "issued": snap and snap["issued"],
-            "stale": snap and snap["stale"], "model": e and e.fc.meta.get("mlflow_run_id"),
+            "stale": snap and _snapshot(snap)["stale"], "model": e and e.fc.meta.get("mlflow_run_id"),
             "context": e and e.context_status}
 
 
@@ -101,7 +121,7 @@ def now():
     e = STATE["engine"]
     if not e or not e.snapshot:
         raise HTTPException(503, "first forecast is being computed")
-    return _clean(e.snapshot)
+    return _clean(_snapshot(e.snapshot))
 
 
 @app.get("/api/flux")
@@ -109,11 +129,16 @@ def flux(hours: int = 72):
     e = STATE["engine"]
     if e is None or e.flux is None:
         raise HTTPException(503, "no flux yet")
-    f = e.flux
+    if hours < 1:
+        raise HTTPException(422, "Choose a positive time window")
+    with e.lock:
+        f = e.flux
+        meta = _freshness(e.snapshot["sources"]["xrays"])
     f = f[f.t > f.t.max() - pd.Timedelta(hours=min(hours, 168))]
     step = 1 if hours <= 24 else 5 if hours <= 72 else 10
     g = f.set_index("t").resample(f"{step}min").max().dropna(subset=["xrsb"])
-    return {"t": [t.isoformat() + "Z" for t in g.index],
+    return {"meta": meta, "interval_minutes": step, "aggregation": "maximum" if step > 1 else "observed",
+            "t": [t.isoformat() + "Z" for t in g.index],
             "xrsb": g.xrsb.round(12).tolist(),
             "xrsa": [None if not np.isfinite(v) else v for v in g.xrsa.tolist()]}
 
@@ -124,12 +149,14 @@ def history(days: int = 30):
     p = pd.read_parquet(C.ARTIFACTS / "all_predictions.parquet", columns=["y", "heliosentry", "persistence"])
     p = p[p.index > p.index.max() - pd.Timedelta(days=days)]
     fl = pd.read_parquet(C.ARTIFACTS / "context_flares.parquet")
-    fl = fl[(fl.flux >= C.M_FLUX) & (fl.peak > p.index.min())]
+    fl = fl[(fl.flux >= C.M_FLUX) & (fl.peak >= p.index.min()) & (fl.peak <= p.index.max())]
     e = STATE["engine"]
     live = e.history(hours=days * 24) if e else pd.DataFrame()
     live = live.iloc[::10] if len(live) > 2000 else live
     return _clean({
-        "archive": {"t": [t.isoformat() + "Z" for t in p.index], "p": p.heliosentry.round(4).tolist(),
+        "archive": {"source": "HelioSentry hourly forecast archive", "status": "archived",
+                    "flare_source": "NOAA NCEI GOES flare reports", "flux_units": "W/m²",
+                    "t": [t.isoformat() + "Z" for t in p.index], "p": p.heliosentry.round(4).tolist(),
                     "y": p.y.astype(int).tolist(), "persistence": p.persistence.round(4).tolist()},
         "m_flares": [{"peak": r.peak.isoformat() + "Z", "cls": r.cls, "flux": float(r.flux)} for r in fl.itertuples()],
         "live": {"t": live.issued.tolist() if len(live) else [], "p": live.p.round(4).tolist() if len(live) else []},
@@ -150,7 +177,10 @@ def compare():
     e = STATE["engine"]
     today = None
     if e and e.snapshot:
-        today = {"ours": e.snapshot["probability"], "noaa": e.snapshot["noaa"]["m_today"]}
+        snap = _snapshot(e.snapshot)
+        today = {"ours": snap["probability"], "noaa": snap["noaa"]["m_today"],
+                 "issued": snap["issued"], "noaa_date": snap["noaa"]["date"],
+                 "stale": snap["stale"]}
     return _clean({
         "summary": m["noaa_head_to_head"],
         "reliability": m["reliability_daily"],
@@ -179,11 +209,13 @@ def replay(event_id: str):
 
 @app.get("/api/model")
 def model_card():
-    m = _json("meta.json")
+    engine = STATE["engine"]
+    m = engine.fc.meta if engine else _json("meta.json")
     keys = ("kind", "threshold_rule", "lgb_config", "rounds", "threshold", "climatology", "train_end",
             "val_year", "test_start", "horizon_h", "trained_at", "mlflow_run_id")
     out = {k: m.get(k) for k in keys} | {"n_features": len(m["features"])}
     out["lgb_config"] = {k: v for k, v in (m.get("lgb_config") or {}).items() if k != "monotone_constraints"}
+    out["architecture"] = engine.architecture if engine else None
     return _clean(out)
 
 

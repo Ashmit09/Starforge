@@ -1,12 +1,12 @@
 import Study from '../components/Study'
 import { useMemo } from 'react'
-import { useApi, fmt, pct } from '../api'
+import { useApi, fmt, pct, utc } from '../api'
 import { Card, Loading, Stat } from '../components/ui'
 import { Reliability } from '../components/charts'
 import Plot from '../components/Plot'
 
 export default function Compare() {
-  const { data: c, error } = useApi('/api/compare')
+  const { data: c, error } = useApi('/api/compare', 60_000)
   const timeline = useMemo(() => {
     if (!c) return null
     const d = c.daily
@@ -20,6 +20,10 @@ export default function Compare() {
   if (!c) return <Loading what="the NOAA comparison" error={error} />
   const s = c.summary
   const N = s['NOAA SWPC'], H = s.HelioSentry, Hs = s['HelioSentry (22:00 cut-off)']
+  const snapshot = c.today
+  const snapshotLabel = snapshot
+    ? `HelioSentry issued ${utc(snapshot.issued)} · NOAA date ${snapshot.noaa_date?.slice(0, 10) ?? 'unavailable'} · ${error || snapshot.stale ? 'delayed' : 'current'}`
+    : 'Forecasts unavailable'
   const rows = [['NOAA SWPC (human forecasters)', N], ['HelioSentry', H], ['HelioSentry, same 22:00 data cut-off as NOAA', Hs]]
 
   return (
@@ -34,7 +38,7 @@ export default function Compare() {
         <Stat label="Brier · HelioSentry" value={fmt(H.Brier)} color="#ff8a3d" sub="lower is better" />
         <Stat label="Brier · NOAA SWPC" value={fmt(N.Brier)} color="#5aa9ff" sub="same days, same labels" />
         <Stat label="TSS · HelioSentry / NOAA" value={`${fmt(H.TSS, 2)} / ${fmt(N.TSS, 2)}`} color="#f5c451" sub="same adaptive alert rule for both" />
-        <Stat label="Latest snapshot" value={c.today ? `${pct(c.today.ours)} / ${pct(c.today.noaa)}` : '–'} sub="HelioSentry / NOAA" />
+        <Stat label="Latest snapshot" value={snapshot ? `${pct(snapshot.ours)} / ${pct(snapshot.noaa)}` : '–'} sub={snapshotLabel} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">

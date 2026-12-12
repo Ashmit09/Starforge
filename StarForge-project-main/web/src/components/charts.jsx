@@ -7,27 +7,39 @@ const BANDS = [
 ]
 
 /** GOES X-ray flux on a log axis with flare-class bands. */
-export function FluxChart({ t, xrsb, xrsa, flares = [], nowLine, height = 320, range }) {
+export function FluxChart({ t, xrsb, xrsa, interval, flares = [], nowLine, height = 320, range }) {
   const data = useMemo(() => {
+    // Leave missing SWPC samples blank, including gaps in the binned feed.
+    const times = [], long = [], short = []
+    t.forEach((stamp, i) => {
+      if (i && interval && Date.parse(stamp) - Date.parse(t[i - 1]) > interval * 60_000) {
+        times.push(null)
+        long.push(null)
+        short.push(null)
+      }
+      times.push(stamp)
+      long.push(xrsb[i])
+      if (xrsa) short.push(xrsa[i])
+    })
     const d = [
       {
-        x: t, y: xrsb, type: 'scattergl', mode: 'lines', name: 'GOES 0.1–0.8 nm',
+        x: times, y: long, type: 'scattergl', mode: 'lines', name: 'GOES 0.1–0.8 nm',
         line: { color: '#ff8a3d', width: 1.6 },
         hovertemplate: '%{x|%d %b %H:%M} UTC<br>%{y:.2e} W/m²<extra></extra>',
       },
     ]
     if (xrsa) d.push({
-      x: t, y: xrsa, type: 'scattergl', mode: 'lines', name: '0.05–0.4 nm',
+      x: times, y: short, type: 'scattergl', mode: 'lines', name: '0.05–0.4 nm',
       line: { color: '#5aa9ff', width: 1 }, opacity: 0.7, hoverinfo: 'skip',
     })
     if (flares.length) d.push({
       x: flares.map((f) => f.peak), y: flares.map((f) => f.flux), type: 'scatter', mode: 'markers+text',
       text: flares.map((f) => f.cls), textposition: 'top center', textfont: { size: 10, color: '#ffd7b8' },
       marker: { symbol: 'star', size: 9, color: '#f5c451', line: { color: '#060b1a', width: 1 } },
-      name: 'M/X flares', hovertemplate: '%{text} at %{x|%d %b %H:%M}<extra></extra>',
+      name: 'M/X flares', hovertemplate: '%{text} at %{x|%d %b %H:%M} UTC<extra></extra>',
     })
     return d
-  }, [t, xrsb, xrsa, flares])
+  }, [t, xrsb, xrsa, interval, flares])
 
   const layout = useMemo(() => ({
     yaxis: { type: 'log', range: [-8.6, -2.8], title: { text: 'W/m²', font: { size: 11 } }, exponentformat: 'power', gridcolor: '#16244a' },
@@ -68,7 +80,7 @@ export function ProbTimeline({ t, p, events = [], baseline, baselineName = 'Pers
     if (events.length) d.push({
       x: events.map((e) => e.peak), y: events.map(() => 1.02), type: 'scatter', mode: 'markers',
       marker: { symbol: 'triangle-down', size: 10, color: '#ff4d6d' }, name: 'M/X flare occurred',
-      text: events.map((e) => e.cls), hovertemplate: '%{text} at %{x|%d %b %H:%M}<extra></extra>',
+      text: events.map((e) => e.cls), hovertemplate: '%{text} at %{x|%d %b %H:%M} UTC<extra></extra>',
     })
     return d
   }, [t, p, events, baseline, baselineName, extra])

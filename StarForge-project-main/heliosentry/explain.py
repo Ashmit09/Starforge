@@ -1,6 +1,8 @@
 """Per-forecast explanations: SHAP TreeExplainer -> plain-English drivers."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import numpy as np
 import pandas as pd
 import warnings
@@ -94,7 +96,7 @@ class Explainer:
             steps = dict(fc.lr.named_steps)
             self.lr = (steps["simpleimputer"], steps["standardscaler"], steps["logisticregression"].coef_[0])
 
-    def shap_values(self, X: pd.DataFrame) -> np.ndarray:
+    def _parts(self, X: pd.DataFrame):
         parts = []
         if self.tree is not None:
             sv = self.tree.shap_values(X[self.features])
@@ -103,10 +105,41 @@ class Explainer:
             imp, sc, coef = self.lr
             z = sc.transform(imp.transform(X[self.features]))
             parts.append(z * coef)
-        return np.mean(parts, axis=0)
+        return parts
+
+    def shap_values(self, X: pd.DataFrame) -> np.ndarray:
+        return np.mean(self._parts(X), axis=0)
+
+    def local(self, X, fc, inference):
+        """One SHAP pass per issue. Verify both margins before publishing.
+        Their mean is a diagnostic, not the logit of the probability ensemble.
+        """
+        parts = self._parts(X)
+        drivers = self._drivers(X, 4, np.mean(parts, axis=0))[0]
+        if not inference or len(parts) != 2:
+            return drivers, None
+        base = [float(np.asarray(self.tree.expected_value).ravel()[-1]),
+                float(fc.lr.named_steps["logisticregression"].intercept_[0])]
+        matrix = np.stack(parts)[:, 0, :]
+        scores = np.asarray(base) + matrix.sum(axis=1)
+        expected = [inference["lightgbm"], inference["logistic"]]
+        if not np.isfinite(scores).all() or not np.allclose(
+                np.exp(-np.logaddexp(0, -scores)), expected, rtol=0, atol=1e-8):
+            raise ValueError("SHAP margins disagree with member probabilities")
+        return drivers, {
+            "explained_at": datetime.now(timezone.utc).isoformat(),
+            "scale": "mean_member_log_odds",
+            "baseline": float(np.mean(base)), "score": float(scores.mean()),
+            "members": {
+                key: {"baseline": base[i], "score": float(scores[i]), "impacts": matrix[i].tolist()}
+                for i, key in enumerate(("lightgbm", "logistic"))
+            },
+        }
 
     def drivers(self, X: pd.DataFrame, k: int = 4) -> list[list[dict]]:
-        sv = self.shap_values(X)
+        return self._drivers(X, k, self.shap_values(X))
+
+    def _drivers(self, X, k, sv):
         out = []
         for i in range(len(X)):
             row = X.iloc[i]
@@ -120,7 +153,7 @@ class Explainer:
                     "feature": f, "label": label,
                     "value": None if pd.isna(v) else float(v),
                     "impact": float(sv[i, j]),
-                    "direction": "raises" if sv[i, j] > 0 else "lowers",
+                    "direction": "raises" if sv[i, j] > 0 else "lowers" if sv[i, j] < 0 else "neutral",
                     "text": sent(v)[0].upper() + sent(v)[1:],
                 })
             out.append(items)

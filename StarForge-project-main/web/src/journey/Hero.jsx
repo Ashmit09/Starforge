@@ -56,6 +56,8 @@ export function OpeningNav({ brand, sections, status, live }) {
       </button>
       {open && <nav id="opening-menu" aria-label="All sections" className="opening-menu">
         <div className="opening-mobile">{links}</div>
+        <button type="button" onClick={() => visit('aviation')}>Aviation</button>
+        <button type="button" onClick={() => visit('deep-space')}>Deep space</button>
         <a href="#live" onClick={() => setOpen(false)}>Live forecast <span data-live={live}>{status}</span></a>
         {sections.filter(([id]) => ['explorer', 'skill', 'noaa', 'method'].includes(id)).map(([id, label]) =>
           <a key={id} href={'#'+id} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={15} aria-hidden="true" /></a>)}

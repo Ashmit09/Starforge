@@ -4,7 +4,10 @@ import Pipeline from '../components/Pipeline'
 
 const sources = [
   ['NOAA GOES X-ray flux', 'Satellite measurements used by the live forecast.', 'https://www.spaceweather.gov/products/goes-x-ray-flux'],
-  ['NOAA NCEI space-weather archive', 'Historical X-ray measurements and flare records.', 'https://www.ncei.noaa.gov/products/space-weather'],
+  ['NOAA NCEI space-weather archive', 'Historical GOES X-rays and flare records. The bundled hourly forecast archive spans 1996 through November 2026.', 'https://www.ncei.noaa.gov/products/space-weather'],
+  ['USAF/NOAA Solar Region Summary', 'Daily report of sunspot groups, coordinates, areas and magnetic classes.', 'https://services.swpc.noaa.gov/text/srs.txt'],
+  ['NOAA space-weather scales', 'Separate intensities for radio blackouts, solar radiation storms and geomagnetic storms.', 'https://www.spaceweather.gov/noaa-scales-explanation'],
+  ['NOAA alerts, watches and warnings', 'Official advisories and issue times.', 'https://www.spaceweather.gov/products/alerts-watches-and-warnings'],
   ['NOAA forecast archive', 'Daily forecasts for the 2023–24 comparison.', 'https://doi.org/10.5281/zenodo.16620803'],
   ['NASA Solar Dynamics Observatory', 'The mission that supplies AIA and HMI observations.', 'https://science.nasa.gov/mission/sdo/'],
   ['Helioviewer API', 'Metadata and imagery for Solar Explorer and Storm Replay.', 'https://api.helioviewer.org/docs/v2/'],

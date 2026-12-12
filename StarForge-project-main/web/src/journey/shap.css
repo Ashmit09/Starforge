@@ -1,0 +1,81 @@
+#shap-explained .prediction-view nav { grid-template-columns:repeat(6,1fr) }
+#shap-explained .prediction-status time { letter-spacing:0; text-transform:none; color:#bbc7d7 }
+#shap-explained .prediction-copy h2 { font-size:clamp(2.65rem,min(5.7vw,9svh),7rem); text-wrap:balance }
+#shap-explained .prediction-copy p { font-size:clamp(.94rem,1.14vw,1.28rem) }
+#shap-explained [data-tone=higher] { --tone:#ffac69 }
+#shap-explained [data-tone=lower] { --tone:#8bdcff }
+#shap-explained [data-tone=neutral] { --tone:#ffefdf }
+.shap-center {
+  display:grid; gap:.8em; text-transform:uppercase; color:#c3ceda; letter-spacing:.09em;
+  font-size:clamp(.58rem,calc(var(--instrument)*.024),1rem)
+}
+.shap-center strong {
+  color:var(--tone,#f8efe3); font:550 calc(.124 * var(--instrument))/1 var(--editorial);
+  letter-spacing:-.058em; text-transform:none;
+}
+#shap-explained .instrument {
+  background:radial-gradient(closest-side,#050816 0%,#080c18aa 49%,transparent 76%);
+}
+#shap-explained[data-animated=false] .instrument { border-radius:50%; outline:1px solid #87b8d544; outline-offset:-3rem }
+.impact-bars { margin-top:1rem; max-width:35rem }
+.impact-bars button {
+  display:grid; align-items:center; grid-template-columns:1.2fr 1fr 4.6rem;
+  gap:.62rem; width:100%; text-align:left; padding:.74rem 0; border-top:1px solid #ffffff23;
+  font-size:clamp(.81rem,.98vw,1.06rem); color:#ecedf4
+}
+.impact-bars button:hover { color:var(--tone); background:#ddeeff08 }
+.impact-bars strong,#shap-explained dd[data-tone] { color:var(--tone); font:500 clamp(.74rem,.96vw,1rem)/1.4 var(--mono); text-align:right }
+.impact-track { position:relative; height:6px; background:#fff1 }
+.impact-track::before { content:''; position:absolute; left:50%; top:-7px; height:20px; width:1px; background:#e7e8f46b }
+.impact-track i { position:absolute; inset-block:0; left:50%; background:var(--tone); box-shadow:0 0 13px color-mix(in srgb,var(--tone) 35%,transparent) }
+[data-tone=lower] .impact-track i { left:auto; right:50% }
+[data-global=true] .impact-track :is(i),[data-global=true] .impact-track::before { left:0 }
+.scope-switch { display:flex; gap:1.3rem; margin-bottom:.55rem }
+.scope-switch button { color:#c5c7d1; font-size:.88rem; padding:.45rem 0; border-bottom:1px solid transparent }
+.scope-switch [aria-pressed=true] { color:var(--gold); border-color:currentColor }
+#shap-explained select {
+  font:500 clamp(.81rem,1.14vw,1.17rem)/1.4 var(--display); display:block; color:#ffdcaf;
+  background:#0c0d12; width:100%; padding:.58rem .3rem; margin-block:.45rem .64rem;
+  border:1px solid #f5dbc333; border-radius:3px
+}
+#shap-explained [data-shap="3"] .impact-bars button { padding-block:.38rem }
+@media(max-aspect-ratio:1/1),(max-height:800px) {
+  #shap-explained .prediction-copy h2 { font-size:clamp(1.8rem,min(7.7vw,5.4svh),3.6rem) }
+  #shap-explained .prediction-copy p { font-size:.87rem; line-height:1.36 }
+  #shap-explained .prediction-copy small { margin-top:.48rem }
+  #shap-explained select { padding:.3rem; margin-block:.34rem }
+  .impact-bars { margin-top:.56rem }
+  .impact-bars button { padding:.48rem 0; font-size:.8rem; grid-template-columns:1.4fr 1fr 3.85rem }
+  .scope-switch { margin-bottom:.21rem }
+  .scope-switch button { font-size:.8rem; padding:.32rem 0 }
+}
+@media(max-aspect-ratio:1/1) {
+  #shap-explained .prediction-status { gap:.15rem .8rem }
+  #shap-explained .prediction-status time { font-size:.6rem }
+  #shap-explained .prediction-view nav { gap:.25rem }
+  #shap-explained nav button { font-size:clamp(.58rem,2.62vw,.79rem) }
+  #shap-explained .prediction-copy { max-height:40svh }
+  #shap-explained[data-animated=false] .prediction-copy { max-height:none }
+}
+@media(max-aspect-ratio:1/1),(max-height:750px) {
+  #shap-explained[data-animated=true] .impact-bars button:nth-child(n+5),
+  #shap-explained[data-animated=true] .impact-bars[data-global=true] button:nth-child(n+4) { display:none }
+}
+@media(max-height:650px) {
+  #shap-explained[data-animated=true] .impact-bars button:nth-child(n+4),
+  #shap-explained[data-animated=true] .impact-bars[data-global=true] button:nth-child(n+3) { display:none }
+}
+@media(max-height:710px) {
+  #shap-explained .prediction-copy h2 { font-size:1.65rem; margin-block:.17em }
+  #shap-explained .prediction-copy p { font-size:.76rem; line-height:1.23 }
+  #shap-explained .prediction-copy small { margin-top:.28rem; font-size:.6rem; line-height:1.27 }
+  #shap-explained .impact-bars button { padding:.24rem 0; font-size:.71rem; gap:.25rem }
+  .impact-bars strong { font-size:.67rem }
+  #shap-explained .prediction-status { line-height:1.1 }
+  #shap-explained [data-shap="3"] .impact-bars button { padding-block:.19rem }
+  #shap-explained .prediction-copy { max-height:calc(54svh - 50px) }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #shap-explained .prediction-copy { max-height:63svh }
+  #shap-explained .prediction-status > span:first-child { display:none }
+}
