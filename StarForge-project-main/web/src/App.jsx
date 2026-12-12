@@ -13,6 +13,7 @@ const sections=[
  ['explorer','Solar explorer',lazy(()=>import('./pages/Explorer'))],
  ['impact','Earth impact',lazy(()=>import('./pages/Impact'))],
  ['replay','Storm replay',lazy(()=>import('./pages/Replay'))],
+ ['business','Business intelligence',lazy(()=>import('./business/Organizations'))],
  ['skill','Performance',lazy(()=>import('./pages/Skill'))],
  ['noaa','NOAA comparison',lazy(()=>import('./pages/Compare'))],
  ['method','How it works',lazy(()=>import('./pages/Method'))],
@@ -32,7 +33,12 @@ export default function App(){
  const [menu,setMenu]=useState(false),[more,setMore]=useState(false)
  useEffect(()=>{
    function nav(){setHash(location.hash);setMenu(false);setMore(false);window.scrollTo(0,0)}
-   function close(e){if(e.key==='Escape'||(e.type==='click'&&!e.target.closest?.('.mast'))){setMenu(false);setMore(false)}}
+   function close(e){
+     // The menu icon swaps on click, so its original SVG may already be detached.
+     if(e.key==='Escape'||(e.type==='click'&&!e.composedPath().some(node=>node.classList?.contains('mast')))){
+       setMenu(false);setMore(false)
+     }
+   }
    window.addEventListener('hashchange',nav);document.addEventListener('keydown',close);document.addEventListener('click',close)
    return ()=>{window.removeEventListener('hashchange',nav);document.removeEventListener('keydown',close);document.removeEventListener('click',close)}
  },[])
@@ -55,10 +61,10 @@ export default function App(){
      }}/>}/> : <header className="mast"><div className="frame mast-inner">
      <Brand/>
      <nav id="primary-nav" className={menu?'expanded':''} aria-label="Primary">
-       {sections.slice(0,5).map(entry)}
+       {sections.slice(0,6).map(entry)}
        <div className="more">
-         <button className={sections.slice(5).some(([key])=>key===tab)?'section-active':undefined} aria-controls="science-nav" aria-expanded={more} onClick={()=>setMore(!more)}>Science <ChevronDown size={14}/></button>
-         <div id="science-nav" className="submenu" hidden={!more}>{sections.slice(5).map(entry)}</div>
+         <button className={sections.slice(6).some(([key])=>key===tab)?'section-active':undefined} aria-controls="science-nav" aria-expanded={more} onClick={()=>setMore(!more)}>Science <ChevronDown size={14}/></button>
+         <div id="science-nav" className="submenu" hidden={!more}>{sections.slice(6).map(entry)}</div>
        </div>
      </nav>
      <a className={'feed '+(mode==='live'&&tab!=='replay'?'on':'')} href={tab==='replay'?'#replay':'#live'}><i/>{tab==='replay'?'Archive':label[mode]}</a>

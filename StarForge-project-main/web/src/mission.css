@@ -97,6 +97,10 @@ body{background:var(--base)}
 .impact .sunart{width:44%}
 .impact .brief h1{font-size:34px}
 .impact h2{margin:0}
+@media(min-width:961px) and (max-width:1250px){
+ .mast nav:has(a[href="#business"]){gap:clamp(10px,1.1vw,14px);font-size:13px}
+ .mast-inner:has(a[href="#business"]){gap:11px}
+}
 @media(max-width:1100px){
  .frame{width:92%}.mast nav{gap:14px;font-size:13px}.wordmark{font-size:16px}.wordmark svg{width:32px}
  .ctas{gap:13px}.ctas a{font-size:13px}.primary{padding:0 14px}.lead{min-height:490px}
@@ -124,6 +128,7 @@ body{background:var(--base)}
  .impact .forecast{width:100%}.impact .sunart{width:155px;height:160px;top:15px}.impact .sunart img{right:14%}
 }
 @media(max-width:390px){.ctas{gap:5px 12px}.ctas a{font-size:11px}.primary{padding:0 10px}.wordmark{font-size:13px}}
+@media(max-width:350px){.mast-inner:has(a[href="#business"]){gap:6px}}
 @media(prefers-reduced-motion:reduce){.mission *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .explorer{grid-template-columns:1.45fr 1fr}
 .observatory{min-height:560px;background:#090e17;isolation:isolate;position:relative;overflow:hidden;border:1px solid var(--edge);border-radius:12px;display:grid}

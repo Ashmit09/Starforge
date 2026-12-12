@@ -8,6 +8,10 @@ services:
       - "${HELIO_BIND:-8000}:8000"
     environment:
       - HELIO_POLL_SECONDS=60
+      - HELIO_REPORT_OLLAMA_HOST=host.docker.internal
+      - HELIO_REPORT_MODEL=${HELIO_REPORT_MODEL-qwen3:4b}
+      - HELIO_REPORT_TIMEOUT=${HELIO_REPORT_TIMEOUT:-20}
+      - HELIO_REPORT_RETRIES=${HELIO_REPORT_RETRIES:-1}
     volumes:
       - live-data:/app/data          # forecast log + cached NOAA responses survive restarts
     restart: unless-stopped

@@ -15,6 +15,7 @@ const destinations = [
   ['Prediction Engine', 'prediction-engine'],
   ['Earth Impact', '#impact'],
   ['Storm Replay', '#replay'],
+  ['Business Intelligence', '#business'],
   ['About', '#research'],
 ]
 

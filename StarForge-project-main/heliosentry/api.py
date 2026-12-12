@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config as C
+from .business.api import router as organizations
 from .live import LiveEngine
 from .feeds import now as utc_now
 from .observations import router as observations
@@ -68,6 +69,7 @@ async def lifespan(app):
 
 app = FastAPI(title="HelioSentry API", version="1.0", lifespan=lifespan)
 app.include_router(observations)
+app.include_router(organizations)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 
 
@@ -122,6 +124,10 @@ def now():
     if not e or not e.snapshot:
         raise HTTPException(503, "first forecast is being computed")
     return _clean(_snapshot(e.snapshot))
+
+
+# The business router consumes the same snapshot as GET /api/now in process.
+app.state.forecast_provider = now
 
 
 @app.get("/api/flux")
