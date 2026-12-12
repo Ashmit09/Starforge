@@ -1,0 +1,38 @@
+<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" fill="none">
+ <defs>
+  <radialGradient id="corona"><stop offset=".5" stop-color="#ff8838" stop-opacity=".56"/><stop offset="1" stop-color="#ff6817" stop-opacity="0"/></radialGradient>
+  <radialGradient id="surface" cx=".38" cy=".38" r=".65"><stop stop-color="#ffcc69"/><stop offset=".57" stop-color="#ff8d2e"/><stop offset=".94" stop-color="#cb4310"/><stop offset="1" stop-color="#ffbc52"/></radialGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".033 .055" numOctaves="6" seed="9" result="gas"/>
+    <feDisplacementMap in="gas" in2="gas" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+    <feColorMatrix values="3 0 0 0 -1  3 0 0 0 -1.3  3 0 0 0 -1.7  0 0 0 0 1"/>
+  </filter>
+  <clipPath id="disk"><circle r="134"/></clipPath>
+  <pattern id="mesh" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#b9cada" opacity=".12"/></pattern>
+  <path id="tick" d="M0-158v8M8-158v3M16-157v3M24-156v3M32-155v3"/>
+  <g id="quarter"><use href="#tick"/><use href="#tick" transform="rotate(15)"/><use href="#tick" transform="rotate(30)"/><use href="#tick" transform="rotate(45)"/><use href="#tick" transform="rotate(60)"/><use href="#tick" transform="rotate(75)"/></g>
+ </defs>
+ <path fill="url(#mesh)" d="M0 0h640v360H0z"/>
+ <g transform="translate(360 180)">
+  <circle r="245" fill="url(#corona)"/>
+  <g stroke="#d5dfec" stroke-width=".8" opacity=".38">
+    <circle r="181"/><circle r="231" stroke-dasharray="3 6"/>
+    <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+    <path d="M-355 0h690M-185 -5v10m370-10v10"/>
+  </g>
+  <g transform="rotate(-22)" stroke="#ffaf63">
+   <ellipse rx="292" ry="75" opacity=".6"/><circle cx="292" r="4" fill="#ffb879"/>
+   <circle cx="-292" r="3" fill="#ffb879"/>
+   <path d="M-126-36C-196-141-105-155-78-95M-126-36C-182-120-111-152-78-95M85 92Q156 162 124 36M81 100Q168 148 122 38" opacity=".8"/>
+  </g>
+  <circle r="134" fill="url(#surface)"/>
+  <g clip-path="url(#disk)">
+    <path d="M-136-136h272v272h-272z" filter="url(#grain)" opacity=".76" style="mix-blend-mode:overlay"/>
+    <g stroke="#fff8cd" opacity=".32" transform="rotate(-22)" stroke-width=".85">
+      <ellipse rx="53" ry="134"/><ellipse rx="99" ry="134"/><ellipse rx="125" ry="134"/>
+      <path d="M0-134v268M-134 0h268M-130-38Q0-6 130-38M-114-74Q0-47 114-74M-90-103Q0-84 90-103M-130 38Q0 70 130 38M-114 74Q0 101 114 74M-90 103Q0 122 90 103"/>
+    </g>
+  </g>
+  <circle r="134" stroke="#ffcf7f" stroke-width="1.6"/>
+ </g>
+</svg>

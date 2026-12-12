@@ -1,0 +1,12 @@
+.venv
+data
+mlruns
+mlflow.db
+web/node_modules
+web/dist
+**/__pycache__
+.pytest_cache
+.git
+
+checkpoints/
+a9-verification.log

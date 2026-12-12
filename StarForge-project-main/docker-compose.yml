@@ -1,0 +1,16 @@
+services:
+  heliosentry:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: heliosentry:latest
+    ports:
+      - "${HELIO_BIND:-8000}:8000"
+    environment:
+      - HELIO_POLL_SECONDS=60
+    volumes:
+      - live-data:/app/data          # forecast log + cached NOAA responses survive restarts
+    restart: unless-stopped
+
+volumes:
+  live-data:

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HelioSentry · Operations briefing</title>
+<style>
+/*STYLE*/
+body{margin:0}
+[hidden]{display:none!important}
+#lab{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#lab *{box-sizing:border-box}
+@scope (#lab) {
+header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{font-size:22px;font-weight:750;border-bottom:1px solid #283850;padding-bottom:16px}
+small,label{font-size:12px;letter-spacing:1.2px;font-weight:700;text-transform:uppercase;color:#a7bcd7}
+em,.up{color:#ffad66;font-style:normal}.down{color:#68d9cf}
+h1{font-size:clamp(26px,4vw,39px);letter-spacing:-1px;line-height:1.15;margin:24px 0 18px}
+button,select{font:inherit;font-weight:600;color:inherit;background:#1b2a42;border:1px solid #354863;border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#ffad66}#reveal{background:#ffac62;color:#181422}
+section{border:1px solid var(--edge);border-radius:14px;padding:21px;background:var(--plate)}
+main{display:grid;grid-template-columns:4fr 6fr;gap:14px;margin:16px 0}
+#risk{font-size:68px;letter-spacing:-3px;line-height:1.25;font-weight:750}
+p,footer{color:#b6c7dd;margin:10px 0}footer{font-size:13px;margin:20px 0}
+#drivers div{margin-top:10px}#drivers b{display:inline-block;min-width:75px}
+input{width:100%;accent-color:#ffac62;cursor:pointer;margin:10px 0}
+svg{display:block;width:100%;margin-top:12px;background:linear-gradient(#14253c,#101c30)}
+aside{margin-top:14px;border-left:3px solid #68d9cf;padding:10px 14px;background:#122d39;border-radius:4px}
+#counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;color:#b6c7dd}
+#counts b{display:block;color:white;font-size:24px}summary{cursor:pointer}details{margin-top:16px}
+@media(max-width:740px){main{grid-template-columns:1fr}nav{gap:12px}section{padding:15px}#counts{grid-template-columns:1fr 1fr}button,select{font-size:14px}}
+ }
+</style>
+<body><div class="shell">
+<header class="topline">
+<div class="brand">HelioSentry</div>
+<nav class="navlinks" aria-label="Dashboard">
+<button id="overview" aria-current="page">Overview</button>
+<button id="replay">Storm replay</button>
+<button id="about">How it works</button>
+</nav><span class="source">Historical demo · Offline</span>
+</header>
+<main id="briefing"></main>
+<article id="guide" hidden class="brief box">
+<h1>How to read the briefing</h1>
+<p>Each forecast covers 24 hours from its issue time. The model estimates the chance of at least one M or X flare peaking anywhere on the Sun in that window.</p>
+<h2>What drives the estimate?</h2>
+<p>We combine satellite X-ray measurements, previous flares and reports of active sunspot regions. Two models estimate the probability, then we adjust their combined estimate against observed outcomes.</p>
+<h2>What do the labels mean?</h2>
+<p>Low is below 10%, moderate starts at 10%, high at 30% and very high at 60%. These describe likelihood only. The replay also shows a separate alert threshold based on the previous 81 days of activity. Neither tells you how severe an outage might be.</p>
+<h2>Try a decision</h2>
+<p>Open Storm replay, choose an hour and return to Overview to review the action plan. Go back to the replay to reveal the outcome. These four historical storms illustrate how forecasts change. They are a selected sample.</p>
+<h2>How well did it perform?</h2>
+<p>Across 34,128 hourly forecasts in 2023–2026, the average squared probability error was 0.176, compared with 0.234 for simply repeating the previous day. Lower is better. The improvement in probabilities did not translate into a clear win on yes/no alerts.</p>
+</article>
+<div id="lab" hidden>
+<h1>Will the Sun produce an M or X flare<br>in the next 24 hours?</h1>
+<nav><select id="event" aria-label="Storm dates"></select><div><button id="start">First alert</button> <button id="false">False alarm example</button></div></nav>
+<main>
+<section><small>Model probability · M or stronger</small>
+<div id="risk" class="up"></div>
+<strong id="signal"></strong>
+<p>The alert threshold follows flare activity over the previous 81 days.</p>
+<small>What influenced the forecast?</small><div id="drivers"></div>
+</section>
+<section>
+<nav><strong id="stamp"></strong><button id="play">▶ Play</button></nav>
+<svg viewBox="0 0 520 145" role="img" aria-label="Probability in orange and alert threshold in turquoise up to the selected hour">
+<path d="M42 10H510 M42 70H510 M42 130H510" stroke="#33465e" stroke-dasharray="4 4"/>
+<g fill="#b6c7dd" font-size="12"><text y="14">100%</text><text y="74">50%</text><text y="134">0%</text></g>
+<g fill="none" stroke-linejoin="round"><polyline id="threshold" stroke="#68d9cf" stroke-width="2"/><polyline id="curve" stroke="#ffad66" stroke-width="3"/></g>
+<circle id="dot" r="5" fill="#ffad66"/></svg>
+<input type="range" id="hour" min="0" aria-label="Forecast hour">
+<nav><small class="up">Probability</small><small class="down">Alert threshold</small></nav>
+<aside aria-live="polite"><button id="reveal">Reveal what happened →</button><span id="result"></span></aside>
+</section></main>
+<section>
+<nav><strong>How many alerts would you send?</strong><button id="reset">Use model rule</button></nav>
+<p>Try a fixed cutoff for this storm. Only the alert decision changes. Each hour starts a new 24-hour window, so one flare can count in several windows.</p>
+<label for="cut" id="rule"></label><input type="range" id="cut" min="0" max="100" value="50">
+<div id="counts"></div><p id="stats"></p>
+<details><summary>How it works</summary>
+<p>GOES satellites measure solar X-rays. We combine those readings with flare history and sunspot reports. A decision-tree model and logistic regression each estimate the chance of a flare. We average their estimates and adjust them against observed frequencies. A 60% forecast means roughly 60 out of 100 similar windows should contain a flare.</p>
+<p>These four active periods were selected for illustration. Use the full scorecard to judge overall performance.</p></details></section>
+</div>
+<footer>Historical exercise · NOAA GOES and sunspot archives · For practice only. All times UTC.</footer></div>
+<script>
+/*BRIEF*/
+const data=/*DATA*/
+const $=id=>document.getElementById(id)
+const pct=p=>(100*p).toFixed(1)+'%'
+const time=t=>t.slice(0,16).replace('T',' ')+' UTC'
+let storm,timer
+$('briefing').innerHTML=briefingMarkup()
+for (const [button,panel] of [['overview','briefing'],['replay','lab'],['about','guide']]) {
+  $(button).onclick=()=>{
+    pause()
+    for(const id of ['overview','replay','about']) $(id).setAttribute('aria-current',id===button?'page':'false')
+    for(const id of ['briefing','lab','guide']) $(id).hidden=id!==panel
+  }
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+function show(i){
+  const hours=storm.hours,h=hours[i]
+  updateBriefing($('briefing'),{p:h.p,issued:h.t,drivers:h.drivers,alert:h.alert,mode:'demo'})
+  $('hour').value=i
+  $('stamp').textContent=time(h.t)
+  $('risk').textContent=pct(h.p)
+  $('signal').textContent=(h.alert?'Alert issued':'No alert')+' · cutoff '+pct(h.thr)
+  $('drivers').replaceChildren()
+  for(const [direction,text] of h.drivers){
+    const row=document.createElement('div'),b=document.createElement('b')
+    b.className=direction==='raises'?'up':'down'
+    b.textContent=direction==='raises'?'↑ Raises':'↓ Lowers'
+    row.append(b,text);$('drivers').append(row)
+  }
+  const x=j=>42+468*j/(hours.length-1),y=p=>130-120*p
+  for(const [id,key] of [['curve','p'],['threshold','thr']]){
+    $(id).setAttribute('points',hours.slice(0,i+1).map((v,j)=>x(j)+','+y(v[key])).join(' '))
+  }
+  $('dot').setAttribute('cx',x(i));$('dot').setAttribute('cy',y(h.p))
+  $('reveal').hidden=false;$('result').textContent=''
+}
+$('reveal').onclick=()=>{
+  pause()
+  const h=storm.hours[+$('hour').value]
+  const dt=f=>Date.parse(f.peak)-Date.parse(h.t)
+  const f=storm.flares.find(f=>dt(f)>0&&dt(f)<=86400000)
+  const mins=f&&Math.round(dt(f)/60000)
+  $('reveal').hidden=true
+  $('result').textContent=f?f.cls+' peaked '+Math.floor(mins/60)+' h '+mins%60+' min later, at '+time(f.peak)+'.':
+    h.y?'An M or X flare followed within 24 hours, beyond this replay’s peak list.':'No M or X flare peaked in the next 24 hours.'
+}
+function tally(fixed){
+  const limit=+$('cut').value/100
+  $('rule').textContent=fixed?'Fixed cutoff · '+pct(limit):'Adaptive rule · move slider for fixed cutoff'
+  const totals=[0,0,0,0]
+  for(const h of storm.hours){
+    const alert=fixed?h.p>=limit:h.alert
+    totals[(alert?0:2)+(h.y?0:1)]++
+  }
+  $('counts').innerHTML=['Correct alerts','False alarms','Missed windows','Correct quiet calls'].map((s,i)=>'<div><b>'+totals[i]+'</b>'+s+'</div>').join('')
+}
+function jump(test){
+  pause()
+  const i=storm.hours.findIndex(test)
+  show(Math.max(0,i))
+}
+function choose(){
+  storm=data[+$('event').value]
+  $('hour').max=storm.hours.length-1
+  jump(h=>h.alert)
+  $('cut').value=50;tally(false)
+  $('stats').textContent='Original rule · M or X peaks warned at least 1 hour ahead within the forecast window, with the repeat-yesterday baseline in brackets · '+storm.stats[2].value
+}
+for(const [i,e] of data.entries())$('event').add(new Option(e.when,i))
+$('event').value=2;$('event').onchange=choose
+$('hour').oninput=()=>{pause();show(+$('hour').value)}
+$('start').onclick=()=>jump(h=>h.alert)
+$('false').onclick=()=>jump(h=>h.alert&&!h.y)
+$('cut').oninput=()=>tally(true)
+$('reset').onclick=()=>{$('cut').value=50;tally(false)}
+$('play').onclick=()=>{
+  if(timer)return pause()
+  if(+$('hour').value===storm.hours.length-1)show(0)
+  $('play').textContent='Ⅱ Pause'
+  timer=setInterval(()=>{const i=+$('hour').value+1;show(i);if(i===storm.hours.length-1)pause()},300)
+}
+choose()
+</script></body></html>
