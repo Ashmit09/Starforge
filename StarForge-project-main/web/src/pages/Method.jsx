@@ -2,15 +2,7 @@ import Study from '../components/Study'
 import { useApi, pct } from '../api'
 import { Card, Loading } from '../components/ui'
 import Plot from '../components/Plot'
-
-const STEPS = [
-  ['Ingest', '12 GOES satellites (1995–2026), 82k flares, 11k daily sunspot reports'],
-  ['Clean & align', 'Quality flags, satellite hand-overs, availability timestamps'],
-  ['Features', '45 features: X-ray history, flare history, McIntosh / magnetic class'],
-  ['Select & train', '5 candidates compared out-of-fold 2009–2022; monotone LightGBM + logistic regression won'],
-  ['Calibrate', 'Isotonic, fitted on out-of-fold years spanning a full solar cycle'],
-  ['Verify', 'Held-out 2023–2026: Brier, TSS, reliability vs persistence and NOAA, bootstrap CIs'],
-]
+import Pipeline from '../components/Pipeline'
 
 const MODEL_NAMES = {
   lgb: 'LightGBM',
@@ -44,16 +36,8 @@ export default function Method() {
         ['Read the result', 'A 30% forecast means we expect a flare in about 30 out of 100 similar forecast windows. It cannot tell you which businesses will experience disruption.'],
         ['Review the action plan', 'Select the systems you depend on in Overview. Check the issue time and official alerts before making decisions.'],
       ]}>
-      <Card title="Pipeline">
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          {STEPS.map(([h, t], k) => (
-            <li key={h} className="relative rounded-xl border border-line bg-panel2/60 p-3">
-              <div className="text-xs font-bold text-sun">{String(k + 1).padStart(2, '0')}</div>
-              <div className="font-bold">{h}</div>
-              <div className="mt-1 text-xs leading-snug text-muted">{t}</div>
-            </li>
-          ))}
-        </ol>
+      <Pipeline />
+      <Card title="Live and offline feature consistency">
         <p className="mt-4 text-sm leading-relaxed text-muted">
           <b className="text-ink">Live:</b> every 60 s the API pulls NOAA SWPC's live feeds and computes the
           <i> same</i> features with the <i>same</i> code used in training (a unit test checks the two match).

@@ -1,25 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Pause, Play } from 'lucide-react'
 import { useApi, utc } from '../api'
-import { Card, Gauge, LevelPill, Loading } from '../components/ui'
+import Observation from '../solar/Observation'
+import { Card, Gauge, Loading } from '../components/ui'
 import { FluxChart, ProbTimeline } from '../components/charts'
 import { Drivers } from '../components/panels'
 
-export default function Replay() {
+export default function Replay({ embedded = false }) {
   const list = useApi('/api/replay')
   const [id, setId] = useState(null)
   const evId = id || list.data?.events?.[0]?.id
   const ev = useApi(evId ? `/api/replay/${evId}` : null)
   const [i, setI] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [speed, setSpeed] = useState(4)
+  const [imageAt, setImageAt] = useState(null)
   const e = ev.data && ev.data.id === evId ? ev.data : null
   const n = e?.hours.length || 0
 
-  const choose = (k) => { setId(k); setI(0); setPlaying(false) }
+  const choose = (k) => { setId(k); setI(0); setPlaying(false); setImageAt(null) }
   useEffect(() => {
     if (!playing || !n) return
-    const t = setInterval(() => setI((k) => (k + 1 >= n ? (setPlaying(false), k) : k + 1)), 120)
+    const t = setInterval(() => setI(k => Math.min(k + 1, n - 1)), 1000 / speed)
     return () => clearInterval(t)
-  }, [playing, n])
+  }, [playing, n, speed])
+  useEffect(() => {
+    if (i >= n - 1 && n > 0) setPlaying(false)
+  }, [i, n])
 
   const h = e?.hours[Math.min(i, n - 1)]
   const nowT = h?.t
@@ -35,15 +42,16 @@ export default function Replay() {
   const tl = e ? { t: e.hours.map((x) => x.t), p: e.hours.map((x) => x.p) } : null
 
   return (
-    <div className="space-y-5">
-      <header>
+    <div className="console-page">
+      {!embedded && <header className="page-heading">
+        <div className="eyebrow">GOES archive / historical forecasts</div>
         <h1 className="replay-heading">Storm replay</h1>
         <p className="study-intro">Choose a historical storm and move the slider through the hourly forecasts. Compare the chance of a flare with what happened over the next 24 hours.</p>
-      </header>
+      </header>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {list.data.events.map((x) => (
           <button key={x.id} aria-pressed={x.id===evId} onClick={() => choose(x.id)}
-            className={`card p-4 text-left transition hover:border-sun/70 ${x.id === evId ? 'border-sun! ring-1 ring-sun/50' : ''}`}>
+            className="card replay-event p-4 text-left transition hover:border-sun/70">
             <div className="label">{x.when}</div>
             <div className="mt-1 font-bold">{x.title}</div>
             <div className="mt-1 text-xs text-muted">{x.subtitle}</div>
@@ -54,14 +62,18 @@ export default function Replay() {
       {!e ? <Loading what="event" error={ev.error} /> : (
         <>
           <Card>
-            <div className="flex flex-wrap items-center gap-4">
-              <button onClick={() => { if (i >= n - 1) setI(0); setPlaying((p) => !p) }}
-                className="rounded-xl bg-sun px-5 py-2 font-bold text-space hover:brightness-110">
-                {playing ? '❚❚ Pause' : '▶ Play storm'}
+            <div className="replay-controls">
+              <button onClick={() => { if (i >= n - 1) setI(0); setPlaying(p => !p) }}
+                className="primary replay-play">
+                {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {playing ? 'Pause' : 'Play replay'}
               </button>
-              <input type="range" min={0} max={n - 1} value={i} onChange={(x) => { setPlaying(false); setI(+x.target.value) }}
-                className="min-w-0 w-full flex-1" aria-label="Replay time" />
-              <div className="text-sm font-bold tabular">{utc(nowT)}</div>
+              <select className="replay-speed" aria-label="Replay speed" value={speed} onChange={event => setSpeed(Number(event.target.value))}>
+                <option value={1}>1 h/s</option><option value={4}>4 h/s</option><option value={8}>8 h/s</option>
+              </select>
+              <input type="range" min={0} max={n - 1} value={i} onChange={event => { setPlaying(false); setI(Number(event.target.value)) }}
+                className="replay-scrub" aria-label="Replay time" aria-valuetext={utc(nowT)} />
+              <time dateTime={nowT}>{utc(nowT)}</time>
             </div>
             <p className="mt-3 text-sm text-muted">{e.description}</p>
           </Card>
@@ -70,7 +82,6 @@ export default function Replay() {
             <Card title="Forecast at this hour">
               <div className="flex flex-col items-center">
                 <Gauge p={h.p} level={h.level} size={200} />
-                <LevelPill level={h.level} />
                 <div className={`mt-4 w-full rounded-xl p-3 text-center text-sm ${h.y ? 'bg-severe/15 text-severe' : 'bg-low/10 text-low'}`}>
                   {h.y ? '✔ An M-class or stronger flare followed within 24 h' : 'No M-class flare within 24 h'}
                 </div>
@@ -88,6 +99,14 @@ export default function Replay() {
               </Card>
             </div>
           </div>
+
+          <section className="pane">
+            <div className="chart-heading">
+              <div><h2>Solar imagery</h2><p>Look up the nearest SDO observation for the selected replay hour.</p></div>
+              <div className="segmented"><button type="button" onClick={() => { setPlaying(false); setImageAt(nowT) }}>Load selected hour</button></div>
+            </div>
+            {imageAt && <div className="archive-image"><Observation at={imageAt} initial="193" /></div>}
+          </section>
 
           <div className="grid gap-4 sm:grid-cols-4">
             {e.stats.map((s) => (

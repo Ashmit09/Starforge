@@ -1,46 +1,76 @@
-import { useEffect, useState } from 'react'
-import Live from './pages/Live'
-import Skill from './pages/Skill'
-import Compare from './pages/Compare'
-import Replay from './pages/Replay'
-import Method from './pages/Method'
-import { useApi } from './api'
+import {lazy,Suspense,useEffect,useState} from 'react'
+import {Menu,X,ChevronDown,ArrowUpRight} from 'lucide-react'
+import {MotionConfig} from 'framer-motion'
+import Home from './pages/Home'
+import {OpeningNav} from './journey/Hero'
+import {useApi} from './api'
 import './briefing.css'
+import './mission.css'
 
-const tabs = [
-  ['live', 'Overview', Live],
-  ['replay', 'Storm replay', Replay],
-  ['skill', 'Performance', Skill],
-  ['noaa', 'NOAA comparison', Compare],
-  ['method', 'How it works', Method],
+const sections=[
+ ['home','Journey',Home],
+ ['live','Live forecast',lazy(()=>import('./pages/Live'))],
+ ['explorer','Solar explorer',lazy(()=>import('./pages/Explorer'))],
+ ['impact','Earth impact',lazy(()=>import('./pages/Impact'))],
+ ['replay','Storm replay',lazy(()=>import('./pages/Replay'))],
+ ['skill','Performance',lazy(()=>import('./pages/Skill'))],
+ ['noaa','NOAA comparison',lazy(()=>import('./pages/Compare'))],
+ ['method','How it works',lazy(()=>import('./pages/Method'))],
+ ['research','Research & sources',lazy(()=>import('./pages/Research'))],
 ]
-
-export default function App() {
-  const [hash, setHash] = useState(location.hash)
-  useEffect(() => {
-    function navigate() { setHash(location.hash); window.scrollTo(0, 0) }
-    window.addEventListener('hashchange', navigate)
-    return () => window.removeEventListener('hashchange', navigate)
-  }, [])
-  const [tab,,Page] = tabs.find(([id]) => id === hash.slice(1)) || tabs[0]
-  const health = useApi('/api/health', 30000)
-  const forecast = useApi('/api/now', 60000)
-  const s = forecast.data
-  const expired = s && Date.parse(s.valid_until) <= Date.now()
-  const paused = forecast.error || health.error || health.data?.error || health.data?.stale ||
-    s?.stale || !health.data?.ok || Date.now() - Date.parse(s?.issued) > 15*60000
-  const status = expired ? 'Forecast expired' : !s && !forecast.error ? 'Connecting' :
-    paused ? (s ? 'Updates paused' : 'Offline') : 'Live · NOAA data'
-  return <div className="shell">
-    <header className="topline">
-      <div className="brand">HelioSentry</div>
-      <nav className="navlinks" aria-label="Dashboard">
-        {tabs.map(([id,label])=><a key={id} aria-current={id===tab?'page':undefined} href={'#'+id}>{label}</a>)}
-      </nav>
-      <span role="status" className={'source '+(tab!=='replay' && s && !expired && !paused?'fresh':'')}>{tab==='replay'?'Historical replay':status}</span>
-    </header>
-    <main><Page now={forecast} mode={expired?'expired':paused?'cached':'live'} /></main>
-    <footer>Experimental forecast · NOAA GOES and sunspot data · Follow official warnings. &nbsp;
-      <a href="/HelioSentry.html">Offline demo →</a></footer>
-  </div>
+function Brand({onClick}){
+ return <a href="#home" onClick={onClick} className="wordmark" aria-label="HelioSentry home">
+   <svg viewBox="0 0 44 44" width="40" height="40" fill="none" aria-hidden="true">
+     <circle cx="22" cy="22" r="14" stroke="currentColor" strokeWidth="3"/>
+     <path d="M7 29Q21 10 37 15Q24 18 7 29" fill="currentColor"/>
+     <ellipse cx="22" cy="22" rx="23" ry="6" transform="rotate(-30 22 22)" stroke="currentColor" strokeWidth="1.7"/>
+   </svg>HELIO<span>SENTRY</span>
+ </a>
+}
+export default function App(){
+ const [hash,setHash]=useState(location.hash)
+ const [menu,setMenu]=useState(false),[more,setMore]=useState(false)
+ useEffect(()=>{
+   function nav(){setHash(location.hash);setMenu(false);setMore(false);window.scrollTo(0,0)}
+   function close(e){if(e.key==='Escape'||(e.type==='click'&&!e.target.closest?.('.mast'))){setMenu(false);setMore(false)}}
+   window.addEventListener('hashchange',nav);document.addEventListener('keydown',close);document.addEventListener('click',close)
+   return ()=>{window.removeEventListener('hashchange',nav);document.removeEventListener('keydown',close);document.removeEventListener('click',close)}
+ },[])
+ const [tab,,Page]=sections.find(([key])=>'#'+key===hash)||sections[0]
+ const health=useApi('/api/health',30000),now=useApi('/api/now',60000),model=useApi('/api/model')
+ const s=now.data,h=health.data
+ const mode=!s?(now.error?'offline':'connecting'):Date.parse(s.valid_until)<=Date.now()?'expired':
+   now.error||health.error||h?.error||h?.stale||s.stale||!h?.ok||h.context?.refreshed===false||Date.now()-Date.parse(s.issued)>900000?'cached':'live'
+ const label={live:'Live data',connecting:'Connecting',expired:'Expired',offline:'Offline',cached:'Updates paused'}
+ const entry=([key,name])=><a key={key} href={'#'+key} aria-current={key===tab?'page':undefined}
+   onClick={()=>{setMore(false);setMenu(false)}}>{name}</a>
+ return <MotionConfig reducedMotion="user"><div className="mission">
+   <a className="skip-link" href="#main-content" onClick={event=>{event.preventDefault();document.getElementById('main-content')?.focus()}}>Skip to content</a>
+   {tab==='home' ? <OpeningNav sections={sections} status={label[mode]} live={mode==='live'}
+     brand={<Brand onClick={event=>{
+       event.preventDefault()
+       document.getElementById('flight-start')?.focus({preventScroll:true})
+       window.scrollTo(0,0)
+     }}/>}/> : <header className="mast"><div className="frame mast-inner">
+     <Brand/>
+     <nav id="primary-nav" className={menu?'expanded':''} aria-label="Primary">
+       {sections.slice(0,5).map(entry)}
+       <div className="more">
+         <button className={sections.slice(5).some(([key])=>key===tab)?'section-active':undefined} aria-controls="science-nav" aria-expanded={more} onClick={()=>setMore(!more)}>Science <ChevronDown size={14}/></button>
+         <div id="science-nav" className="submenu" hidden={!more}>{sections.slice(5).map(entry)}</div>
+       </div>
+     </nav>
+     <a className={'feed '+(mode==='live'&&tab!=='replay'?'on':'')} href={tab==='replay'?'#replay':'#live'}><i/>{tab==='replay'?'Archive':label[mode]}</a>
+     <button className="menubtn" aria-controls="primary-nav" aria-expanded={menu} aria-label={menu?'Close navigation':'Open navigation'} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
+   </div></header>}
+   <main id="main-content" tabIndex={-1} key={tab} className={tab==='home'?'':'frame inner'}>
+    <Suspense fallback={<p role="status" className="notice">Loading {sections.find(s=>s[0]===tab)[1]}…</p>}>
+      <Page now={now} mode={mode} model={model.data}/>
+    </Suspense>
+   </main>
+   <footer className="frame foot"><span>STARFORGE &nbsp; / &nbsp; SW-2 &nbsp; · &nbsp; Experimental forecast</span>
+    <a href="#research">Data sources</a><a href="/HelioSentry.html">Offline demo <ArrowUpRight size={14}/></a>
+    <a href="https://www.spaceweather.gov/products/alerts-watches-and-warnings" target="_blank" rel="noreferrer">NOAA alerts <ArrowUpRight size={14}/></a>
+   </footer>
+ </div></MotionConfig>
 }

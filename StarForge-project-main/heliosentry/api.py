@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config as C
 from .live import LiveEngine
+from .observations import router as observations
 
 log = logging.getLogger("heliosentry")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -60,6 +61,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="HelioSentry API", version="1.0", lifespan=lifespan)
+app.include_router(observations)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 
 

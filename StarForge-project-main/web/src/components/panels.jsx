@@ -7,19 +7,20 @@ export function Drivers({ drivers = [] }) {
     <ul className="space-y-3">
       {drivers.map((d) => {
         const up = d.impact > 0
+        const effect = d.impact === 0 ? 'No change' : up ? '↑ Higher score' : '↓ Lower score'
         const w = `${(Math.abs(d.impact) / max) * 100}%`
         return (
           <li key={d.feature}>
             <div className="flex items-start justify-between gap-3">
               <p className="text-sm leading-snug text-ink">{d.text}</p>
               <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${up ? 'bg-severe/15 text-severe' : 'bg-low/15 text-low'}`}>
-                {up ? '▲ raises risk' : '▼ lowers risk'}
+                {effect}
               </span>
             </div>
             <div className="mt-1.5 h-1.5 w-full rounded-full bg-line/60">
               <div className="h-1.5 rounded-full" style={{ width: w, background: up ? '#ff4d6d' : '#3ddc97' }} />
             </div>
-            <div className="mt-0.5 text-[11px] text-muted">{d.label}</div>
+            <div className="mt-0.5 text-[11px] text-muted">{d.label} · {d.impact > 0 ? '+' : ''}{d.impact.toFixed(3)} log-odds</div>
           </li>
         )
       })}

@@ -1,0 +1,264 @@
+/* The home mast floats over the flight. The operational routes retain their own header. */
+.opening-mast {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 12;
+  color: #fff9f0;
+}
+.opening-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0 5.5%;
+  height: clamp(74px, 10svh, 98px);
+  background: linear-gradient(#050508eb, #0505089c 57%, transparent);
+}
+.opening-bar .wordmark { font: 700 1.02rem/1 var(--display); letter-spacing: .115em }
+.opening-bar .wordmark span { color: inherit }
+.opening-bar .wordmark svg { width: 36px; height: 36px; color: #ff9d58 }
+.opening-links { display: flex; align-items: center; gap: clamp(1.1rem,2.4vw,3rem) }
+.opening-links :is(a,button) {
+  position: relative;
+  padding: 14px 0;
+  font: 500 clamp(.78rem, .96vw, .94rem)/1.2 var(--display);
+  color: #eee9e3;
+  white-space: nowrap;
+  text-shadow: 0 1px 9px #000;
+}
+.opening-links :is(a,button)::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #ffa35f;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s;
+}
+.opening-links :is(a,button):is(:hover,:focus-visible)::after { transform: scaleX(1) }
+.opening-toggle,.hero-dial {
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid #fff6e954;
+  border-radius: 50%;
+  background: #0b08064a;
+  color: #fff6e9;
+  transition: border-color .23s, background .23s;
+}
+.opening-toggle { gap: 5px }
+.opening-toggle i { width: 18px; height: 1px; background: currentColor; transition: transform .28s }
+.opening-toggle[aria-expanded=true] i:first-child { transform: translateY(3px) rotate(45deg) }
+.opening-toggle[aria-expanded=true] i:last-child { transform: translateY(-3px) rotate(-45deg) }
+.opening-toggle:hover,.hero-dial:hover,.hero-dial[aria-pressed=true] { background: #301d11; border-color: #ffac71 }
+.opening-menu {
+  position: absolute;
+  right: 5.5%;
+  top: 92%;
+  width: min(89vw, 345px);
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 24px;
+  background: #0d0e12;
+  box-shadow: 0 16px 66px #0009;
+  border-top: 1px solid #fb984c;
+  animation: opening-up .25s ease both;
+}
+.opening-menu :is(a,button) {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 45px;
+  border-bottom: 1px solid #ffffff18;
+  font-size: .91rem;
+}
+.opening-menu :is(a,button):hover,.opening-menu span { color: #ffa35f }
+.opening-menu span { font: 10px var(--mono); text-transform: uppercase }
+.opening-menu [data-live=true] { color: #77e4c6 }
+.opening-mobile { display: none }
+
+.journey .flight-hero#flight-start {
+  --gutter: max(5.5vw, (100vw - 1720px)/2);
+  scroll-margin-top: 0;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: max(100px,12svh) var(--gutter) max(92px,11svh);
+  overflow: hidden;
+}
+.journey .flight-hero::before {
+  z-index: -1;
+  background: linear-gradient(90deg,#0505087d, #05050866 36%, transparent 63%),
+              linear-gradient(0deg,#050508dc,transparent 17%);
+}
+.hero-poster {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  overflow: hidden;
+  background: #050508 url('/stars.svg') center / cover;
+  transition: opacity .7s;
+}
+.hero-poster::before {
+  content: '';
+  position: absolute;
+  top: 51%;
+  left: 78%;
+  width: min(84vw,139svh);
+  aspect-ratio: 1;
+  transform: translate(-50%,-50%);
+  background: url('/sun-hero.webp') center / contain no-repeat;
+  mix-blend-mode: screen;
+}
+.flight[data-rendering=true][data-motion=true] .hero-poster { opacity: 0 }
+.hero-copy { position: relative; color: #fff8ef; max-width: 100% }
+.hero-caption,.hero-instruments,.hero-actions {
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.hero-caption {
+  display: flex;
+  align-items: center;
+  gap: .95rem;
+  font-size: clamp(.62rem,.78vw,.8rem);
+  letter-spacing: .21em;
+  line-height: 1.4;
+  color: #ffac70;
+}
+.hero-caption::before { content: ''; width: 2.7rem; height: 1px; background: currentColor }
+.hero-copy h1 {
+  font: 700 clamp(4.2rem, min(9.55vw, 15svh), 12.6rem)/.87 var(--editorial);
+  margin: clamp(1rem, 3svh, 2.25rem) 0;
+  color: #fff9f1;
+  letter-spacing: -.075em;
+  text-shadow: 0 4px 38px #10090566;
+}
+.hero-copy h1 span { display: block; white-space: nowrap; margin-left: -.048em }
+.hero-copy h1 span:last-child {
+  font: italic 400 1.065em/.95 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.074em;
+  color: #ffd5ad;
+  margin-left: -.025em;
+}
+.hero-copy h1 b { color: #ff914a; font-weight: 400 }
+.hero-description {
+  max-width: min(43vw, 45ch);
+  color: #d9d5d1;
+  font-size: clamp(1rem,1.22vw,1.26rem);
+  line-height: 1.53;
+  letter-spacing: -.009em;
+  text-wrap: pretty;
+}
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.4rem; margin-top: clamp(1.3rem,3.5svh,2.6rem) }
+.hero-actions :is(a,button) {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  font-size: clamp(.66rem,.77vw,.82rem);
+  letter-spacing: .07em;
+  transition: color .25s, box-shadow .25s, background-color .25s, border-color .25s;
+}
+.hero-actions button {
+  padding: 0 1.25rem;
+  color: #190e05;
+  background: #ffa563;
+  border: 1px solid #ffbe8e;
+  border-radius: 2px;
+  font-weight: 700;
+}
+.hero-actions a { border-block: 1px solid transparent }
+.hero-actions :is(a,button) svg { transition: transform .3s }
+.hero-actions button:hover { background: #ffc293; box-shadow: 0 0 30px #ff833e4d }
+.hero-actions button:hover svg { transform: translate(2px,2px) }
+.hero-actions a:hover { color: #ffae75; border-bottom-color: #ffae75 }
+.hero-actions a:hover svg { transform: translate(2px,-2px) }
+.hero-actions :is(a,button),.hero-instruments button { pointer-events: auto }
+.hero-instruments {
+  position: absolute;
+  bottom: max(1rem, 3svh);
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  gap: .8rem;
+  align-items: center;
+  font-size: .65rem;
+  letter-spacing: .12em;
+  color: #d9d6d3;
+}
+.hero-rule { height: 1px; flex: 1; margin-inline: .65rem; background: #fff2e533 }
+.hero-scroll { display: inline-flex; align-items: center; min-height: 44px; gap: .75rem; text-transform: inherit }
+.hero-scroll:hover,.hero-scroll svg { color: #ffaa65 }
+@keyframes opening-up { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+@keyframes opening-light { from { opacity: 0; filter: brightness(.28) } to { opacity: 1; filter: brightness(1) } }
+@keyframes opening-space { from { opacity: .08 } to { opacity: 1 } }
+@keyframes opening-cue { 50% { transform: translateY(4px) } }
+@media(prefers-reduced-motion:no-preference) {
+  .flight[data-motion=true] .flight-stage { animation: opening-space .56s ease-out both }
+  .flight[data-motion=true] .hero-poster::before { animation: opening-light 1.16s ease-out both }
+  .flight[data-motion=true] :is(.hero-caption,.hero-copy h1 span,.hero-description,.hero-actions,.hero-instruments) {
+    animation: opening-up .68s cubic-bezier(.2,.7,.26,1) backwards;
+  }
+  .flight[data-motion=true] .hero-caption { animation-delay: .17s }
+  .flight[data-motion=true] .hero-copy h1 span:nth-child(1) { animation-delay: .26s }
+  .flight[data-motion=true] .hero-copy h1 span:nth-child(2) { animation-delay: .34s }
+  .flight[data-motion=true] .hero-copy h1 span:nth-child(3) { animation-delay: .42s }
+  .flight[data-motion=true] .hero-description { animation-delay: .53s }
+  .flight[data-motion=true] .hero-actions { animation-delay: .65s }
+  .flight[data-motion=true] .hero-instruments { animation-delay: .8s }
+  .flight[data-motion=true] .hero-scroll svg { animation: opening-cue 2.4s 1.3s ease-in-out infinite }
+}
+@media(max-width:1050px) {
+  .opening-links { display: none }
+  .opening-mobile { display: block; border-bottom: 1px solid #ffa56366 }
+  .hero-actions { gap: .35rem 1rem }
+  .hero-actions :is(a,button) { font-size: .64rem; gap: .5rem }
+}
+@media(max-width:739px), (max-aspect-ratio: 4/5) {
+  .opening-bar { height: 68px }
+  .opening-bar .wordmark { font-size: .87rem }
+  .opening-bar .wordmark svg { width: 30px; height: 30px }
+  .journey .flight-hero#flight-start { padding: max(12rem,39svh) 6% 5.6rem; align-items: end }
+  .journey .flight-hero::before { background: linear-gradient(0deg,#050508 0%, #050508eb 40%, #05050899 55%, transparent 75%) }
+  .hero-poster::before { left: 59%; top: min(25svh,25%); width: min(160vw,80svh) }
+  .hero-copy h1 { font-size: clamp(3rem, min(16.6vw,10.3svh), 6.5rem); margin-block: .85rem }
+  .hero-description { max-width: 42ch; font-size: clamp(.88rem, 1.9svh, 1.1rem); line-height: 1.46 }
+  .hero-caption { font-size: .57rem; gap: .65rem }
+  .hero-caption::before { width: 1.7rem }
+  .hero-actions { margin-top: 1.3rem; gap: .4rem 1rem }
+  .hero-actions :is(a,button) { min-height: 44px; font-size: .63rem }
+  .hero-actions button { padding-inline: .9rem }
+  .hero-instruments { bottom: .9rem; font-size: .55rem; gap: .48rem; letter-spacing: .05em }
+  .hero-scroll { gap: .4rem }
+  .hero-rule { margin: 0 }
+}
+@media(max-width:490px) {
+  .hero-actions { display: grid; grid-template-columns: 1fr; gap: .2rem }
+  .hero-actions :is(a,button) { font-size: .68rem; gap: .9rem }
+  .hero-instruments .hero-dial { width: 40px; height: 40px }
+}
+@media(max-width:360px) {
+  .hero-instruments { font-size: .5rem; gap: .25rem }
+  .hero-actions :is(a,button) { font-size: .62rem }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .journey .flight-hero#flight-start { padding: 76px 5.5% 70px; align-items: center }
+  .hero-copy h1 { font-size: min(8.3vw,13svh); margin-block: .5rem }
+  .hero-description { max-width: 49vw; font-size: .82rem }
+  .hero-actions { margin-top: .65rem }
+  .hero-instruments { bottom: 8px }
+  .hero-poster::before { top: 51%; left: 78%; width: min(84vw,139svh) }
+  .journey .flight-hero::before { background: linear-gradient(90deg,#05050890,transparent 75%) }
+}
