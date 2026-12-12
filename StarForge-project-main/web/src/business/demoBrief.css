@@ -1,0 +1,122 @@
+/* Read-only industry simulations */
+.inner:has(.db-toolbar) {padding-top:14px}
+.bd-banner.db-toolbar {flex-wrap:wrap;padding:9px 16px;gap:10px}
+.db-toolbar div,.db-toolbar button {display:flex;align-items:center;gap:8px}
+.db-toolbar div {gap:22px}
+.bd-banner.db-toolbar button {text-decoration:none}
+.db-toolbar button:hover {color:#ffb47b}
+.db-demo .bd-head {margin:12px 0}
+.db-demo .bd-head .bd-actions {gap:18px}
+.db-demo .bd-snapshot {flex:auto;font-size:13px}
+.db-demo .bd-head>div:first-child {display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.db-demo .bd-head h1 {font-size:clamp(26px,2.35vw,36px);margin:0}
+.db-demo .bd-nav {margin:12px 0 16px}
+.db-demo .bd-nav button {padding-block:10px}
+.db-demo .bd-stack {gap:12px}
+.db-brief {
+  --rule:1px solid #9cbce429;
+  border:var(--rule);border-radius:18px;background:#0c131e;overflow:hidden;
+  color:#c8d4e5;line-height:1.45;
+}
+.db-brief h3,.db-asset>span {
+  display:flex;gap:8px;align-items:center;margin:0;color:#ffc07d;
+  font-size:15px;line-height:1.4;font-weight:550;letter-spacing:0;
+}
+.db-brief small {font-size:13px;color:#a4b8d0;display:block;margin-top:6px}
+.db-brief p {margin-top:10px;text-wrap:pretty}
+.db-brief p strong {display:block;color:#f1f5fb}
+.db-brief .bi-link {margin-top:14px}
+.db-hero,.db-finding,.db-limit {padding:20px var(--pad)}
+.db-hero {
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 85% 90%,#25426699,transparent 65%),url('/stars.svg'),#0b1421;
+}
+.db-hero h2 {font-size:clamp(28px,2.6vw,42px);margin-top:5px;letter-spacing:-.035em}
+.db-hero p {max-width:min(68%,720px);font-size:17px;color:#dee8f4}
+.db-hero img,.db-hero .bd-art {
+  position:absolute;width:36%;height:auto;top:9%;right:-2%;z-index:-1;
+}
+.db-hero .bd-art {width:23%;height:85%;top:7.5%;right:5%}
+.db-finding {background:linear-gradient(110deg,#19283c,#0d1522)}
+.db-finding h2 {font-size:clamp(20px,1.7vw,28px);letter-spacing:-.022em;max-width:78ch;margin-top:8px;text-wrap:balance}
+.db-columns {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));
+  border-top:var(--rule);
+}
+.db-columns>section {padding:20px var(--pad)}
+.db-columns>section+section {border-left:var(--rule)}
+.db-columns>section:last-child h3 {color:#a4d5ff}
+.db-steps {list-style:none;padding:0;counter-reset:checks}
+.db-steps li {display:flex;align-items:baseline;gap:12px;padding-top:12px}
+.db-steps li+li {border-top:var(--rule);margin-top:12px}
+.db-steps li::before {counter-increment:checks;content:counter(checks,decimal-leading-zero);color:#95caff;font:13px var(--mono);flex:none;white-space:nowrap}
+.db-limit {border-top:var(--rule);background:#090f18;padding-block:14px}
+.db-limit h3,.db-limit p {display:inline;font-size:14px}
+.db-limit h3 {padding-right:14px}
+.db-full summary {color:#afccec;cursor:pointer;font-size:14px;width:fit-content}
+.db-full summary:hover {color:#fff}
+.db-full[open]>summary {margin-bottom:12px}
+.db-full .bd-grid {margin-top:14px}
+.db-weather>strong {display:block;font-size:46px;letter-spacing:-.04em;font-weight:500;color:#ffb163;line-height:1.1;margin-top:10px}
+.db-weather>p {margin-top:4px}
+.db-weather .bd-details {margin-top:12px}
+.db-report .db-hero {padding-block:15px}
+.db-report .db-hero p {margin-top:6px;font-size:16px}
+.db-report .db-columns {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+@media(min-width:1100px) {
+  .db-report .db-columns {grid-template-columns:.86fr 1fr 1.22fr}
+}
+.db-report .db-columns>section {padding:16px 22px}
+.db-report .db-steps li {padding-top:8px;gap:10px}
+.db-report .db-steps li+li {margin-top:8px}
+.db-report .db-limit {padding-block:11px}
+.db-report .bd-line {margin-top:8px}
+.db-report .bi-link,.db-report .bd-line small {margin:0}
+.db-assets {padding:24px var(--pad) 4px}
+.db-assets h2 {margin-bottom:20px}
+.db-asset {display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:24px 0;border-top:var(--rule)}
+.db-asset>div:first-child {flex:1 1 190px}
+.db-asset>div:nth-child(2) {flex:1.8 1 260px}
+.db-asset h3 {color:#f1f5fb;font-size:18px}
+.db-asset>span {color:#ffd2a2;font-size:14px;font-weight:500}
+.db-asset p {margin-top:4px}
+
+/* Simulations use the same orbital scene and motion preferences as Earth Impact. */
+.mission:has(.db-stage) {overflow-x:clip}
+.db-stage {--gold:#ffd5ad;min-height:clamp(385px,calc(100svh - 330px),730px)}
+.db-stage .earth-stage {bottom:0;mask-image:linear-gradient(black 78%,transparent)}
+.db-stage .earth-planet {--diameter:clamp(450px,48vw,870px);top:64%;left:81%}
+.db-stage .earth-controls {bottom:30px}
+.db-stage .orbit-emblem {width:clamp(94px,10vw,160px);top:30%;right:16%}
+.db-copy {width:min(55%,700px);font-size:clamp(16px,1.3vw,20px);color:#c9d6e5;line-height:1.5}
+.db-stage .db-copy :is(h1,h2) {font:550 clamp(38px,4vw,68px)/1.05 var(--display);letter-spacing:-.05em;margin:14px 0;text-wrap:balance}
+.db-copy small {display:block;font-size:14px;color:#acbfd5;margin-top:14px}
+.db-copy .orbit-picker {margin:12px 0}
+.db-copy .bi-kicker {color:#ffb078;font:12px/1.5 var(--mono);letter-spacing:.12em}
+.db-stage .db-copy .db-focus h2 {font-size:clamp(30px,2.75vw,48px)}
+.db-focus .ops-watch {margin-top:16px}
+.db-signal {display:flex;align-items:center;gap:20px;margin:24px 0;font-size:15px}
+.db-signal strong {font-size:clamp(42px,4vw,64px);line-height:1;letter-spacing:-.05em;color:var(--gold)}
+.db-signal small {margin-top:3px}
+.db-copy .bd-actions {gap:24px}
+.db-copy .bi-primary {border-radius:28px;padding:12px 21px}
+.db-launch .db-stage {min-height:clamp(500px,calc(100svh - 190px),890px)}
+.db-launch .db-stage .earth-planet {--diameter:clamp(500px,54vw,940px)}
+.db-launch .orbit-emblem {width:clamp(125px,14vw,210px)}
+.db-choices {margin:24px 0 16px;max-width:530px}
+.db-choices button {width:100%;display:flex;align-items:center;gap:20px;padding:14px 0;border-bottom:1px solid #bddeff30;color:#b0bed0;font-size:clamp(19px,1.7vw,28px);letter-spacing:-.025em}
+.db-choices span {font:13px var(--mono);color:#90afcc}
+.db-choices svg {margin-left:auto}
+.db-choices [data-preview=true],.db-choices [data-preview=true] span {color:var(--gold)}
+.db-caption {color:var(--ice);font-size:15px}
+@media(prefers-reduced-motion:no-preference){
+  .db-copy {animation:opening-up .5s ease-out backwards}
+  .db-choices button {transition:color .2s,padding .2s}
+  .db-choices [data-preview=true] {padding-inline:10px}
+}
+@media(max-width:760px){
+  .db-copy {width:100%;margin-top:190px}
+  .db-stage .earth-planet {top:0}
+  .db-stage .orbit-emblem {top:10%}
+  .db-stage .earth-controls {bottom:auto}
+}

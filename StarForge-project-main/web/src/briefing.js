@@ -17,16 +17,17 @@ const sectors = [
   ['nav','Navigation','Some signals may weaken','A flare can disturb low-frequency navigation signals on the daylight side. The forecast cannot tell you whether a specific GPS receiver will lose accuracy.','Identify the signals your equipment uses. If accuracy drops, cross-check positions using your approved backup procedure.', '/impacts/space-weather-and-gps-systems','GPS guidance'],
   ['power','Power & facilities','Separate storm alert needed','Power grid stress is linked to geomagnetic storms. A flare forecast alone cannot predict a local power cut.','Keep routine schedules. Check NOAA geomagnetic storm notices and local utility advisories before changing plans.', '/noaa-scales-explanation','NOAA storm scales']
 ]
-export function briefingMarkup() {
+export function briefingMarkup({interactive=false}={}) {
   return `<div class="brief">
     <div class="bh"><h1>Operations briefing</h1><span class="stamp"></span></div>
     <section class="outlook">
-      <div class="sunart" aria-hidden="true">/*SUN*/</div>
+      <div class="sunart" aria-hidden="${!interactive}">/*SUN*/</div>
       <div class="forecast">
         <div class="kicker">24-hour solar flare outlook</div>
         <div class="number"><strong class="prob"></strong><span class="likelihood"></span></div>
         <p>Chance of at least one M-class or stronger flare.</p>
-        <p class="hint">Local disruption depends on flare strength, daylight and the systems you use.</p>
+        <p class="hint">${interactive?'This percentage forecasts solar flares. It does not estimate the chance of business disruption.':'Local disruption depends on flare strength, daylight and the systems you use.'}</p>
+        ${interactive?'<div class="brief-observed"></div>':''}
         <details class="why"><summary>${icon('chart')} Why this forecast? ${icon('down')}</summary>
           <p>Satellites track X-rays from the Sun. The model combines these readings with recent flares and sunspot reports. These factors pushed its estimate up or down compared with an average hour.</p>
           <ul></ul>
@@ -34,8 +35,9 @@ export function briefingMarkup() {
         </details>
       </div>
     </section>
+    ${interactive?'<div class="brief-industries"></div>':''}
     <div class="briefgrid">
-      <section class="box"><h2>Potential business impact</h2>
+      <section class="box"><h2>${interactive?'Planning by dependency':'Potential business impact'}</h2>
         ${sectors.map(([key,name,impact,why,action,url,source])=>`<details class="sector" data-area="${key}" name="impact">
           <summary>${icon(key)}<span>${name}</span><small>${impact}</small>${icon('down')}</summary>
           <div><p>${why}</p><p><b>How to prepare</b> · ${action}</p>${link(swpc+url,source)}</div>

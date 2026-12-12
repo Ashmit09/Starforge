@@ -10,7 +10,7 @@ import {IndustryIcon} from './Fields'
 import {industries} from './profile'
 import {assessmentFor} from './client'
 import {profileDetails,profileGaps} from './dashboardData'
-import {DemoForecast, Evidence, ForecastFacts, List, LiveForecast, Rows, Time} from './Evidence'
+import {Evidence, ForecastFacts, List, LiveForecast, Rows, Time} from './Evidence'
 import {Assets, Industry, Relevance} from './Findings'
 import Exposure, {SiteMap} from './Exposure'
 import Report from './Report'
@@ -18,6 +18,7 @@ import ActivityLog from './Activity'
 import './dashboard.css'
 import './activity.css'
 import './orbit.css'
+import {DemoAssessment, DemoAssets, DemoOverview, DemoReport} from './DemoBrief'
 
 const pages = [
   ['Overview',LayoutGrid],['Assessment',ClipboardList],['Exposure',Globe2],
@@ -26,7 +27,25 @@ const pages = [
 
 export function Welcome({now,feed,create,explore,back}) {
   return <div className="bd bd-start">
-    <NetworkGlobe>
+    <NetworkGlobe chapters={<>
+      <section className="bo-observe">
+        <p className="bi-kicker">Space weather / Conditions</p>
+        <LiveForecast now={now} feed={feed}/>
+        <Scales/>
+        <Chart/>
+      </section>
+      <section className="bo-destinations">
+        <p className="bi-kicker">Industry simulations</p>
+        <h2>Explore your sector</h2>
+        <p>Compare two forecasts for a fictional organization.</p>
+        <div className="db-choices">
+          {Object.entries(industries).map(([key,{title}])=>
+            <button key={key} onClick={()=>explore(key)}>
+              <IndustryIcon industry={key} size={22}/>{title}<ArrowRight size={19}/>
+            </button>)}
+        </div>
+      </section>
+    </>}>
       {back ? <button className="bi-link" onClick={back}><ArrowLeft/>Return to dashboard</button>
         : <p className="bi-kicker">Space weather operations</p>}
       <h1>Business <span>Intelligence</span></h1>
@@ -37,17 +56,7 @@ export function Welcome({now,feed,create,explore,back}) {
       </div>
       <div className="bi-privacy"><LockKeyhole size={15}/>Use this browser to return to your profile.</div>
     </NetworkGlobe>
-    <div className="bd-grid bo-overview">
-      <Scales/>
-      <LiveForecast now={now} feed={feed}/>
-      <Chart/>
-    </div>
-    <div className="bd-line bo-title"><h2>Industry simulations</h2><span>Fictional organizations · Read-only</span></div>
-    <div className="bo-sectors">
-      {Object.entries(industries).map(([key,{title}])=><button key={key} data-industry={key} onClick={()=>explore(key)}>
-        <IndustryArt industry={key}/><strong>{title}</strong><span>Explore demo <ArrowRight size={15}/></span>
-      </button>)}
-    </div>
+
   </div>
 }
 
@@ -93,7 +102,7 @@ function Snapshot({a,record,live,historical,latest,busy,demo}) {
     live.probability!==a.prediction.probability || live.model_run!==a.prediction.model_run)
   return <div className="bd-snapshot">
     <div className="bd-line">
-      <span>{demo ? 'Simulated assessment' : historical ? 'Opened by ID' : 'Latest saved assessment'} · <Time value={a.assessed_at}/> · Profile v{a.profile_revision}</span>
+      <span>{demo ? 'Assessed' : historical ? 'Opened by ID' : 'Latest saved assessment'} · <Time value={a.assessed_at}/>{!demo && <> · Profile v{a.profile_revision}</>}</span>
       {historical && <button disabled={busy} className="bi-link" onClick={latest}>Return to latest</button>}
     </div>
     {old && <p role="status">This assessment uses an earlier profile for {a.business_context.display_name} ({industries[a.business_context.industry].title}). Refresh to assess revision {record.revision}.</p>}
@@ -177,6 +186,7 @@ export default function Dashboard({now,feed,record,organizations,select,create,e
     {a ? <RefreshCw size={16}/> : <Activity size={17}/>}{a ? 'Refresh assessment' : 'Generate assessment'}
   </button>
   const snapshot=a && <Snapshot demo={demo} a={a} record={record} live={now?.data} historical={historical} latest={latest} busy={busy}/>
+  const example=demo?.records.find(r=>r.assessment.assessment_id===a?.assessment_id)?.report
   const industry=a?.business_context.industry ?? p.industry
   const assessmentPanel=<section className="bd-panel bd-summary" data-industry={industry}>
     <IndustryArt industry={industry}/>
@@ -197,10 +207,10 @@ export default function Dashboard({now,feed,record,organizations,select,create,e
     showCities(false)
     window.scrollTo(0,0)
   }}/>
-  return <div className="bd">
+  return <div className={demo?'bd db-demo':'bd'}>
     <header className="bd-head">
       <div>
-        <div className="bi-kicker">Business intelligence</div>
+        {!demo && <div className="bi-kicker">Business intelligence</div>}
         <h1 ref={heading} tabIndex={-1}>{p.display_name}</h1>
         <p><IndustryIcon size={17} industry={p.industry}/>{industries[p.industry].title}</p>
         {!demo && <button className="bi-link bo-cities" onClick={()=>{showCities(true);window.scrollTo(0,0)}}>
@@ -208,6 +218,7 @@ export default function Dashboard({now,feed,record,organizations,select,create,e
         </button>}
       </div>
       <div className="bd-actions">
+        {demo && page!=='History' && snapshot}
         {organizations.length>1 && <select aria-label="Select organization" className="bi-switch" value={org} onChange={e=>select(e.target.value)}>
           {organizations.map(item=><option key={item.organization_id} value={item.organization_id}>{item.display_name}</option>)}
         </select>}
@@ -236,9 +247,9 @@ export default function Dashboard({now,feed,record,organizations,select,create,e
       ? failure && <button className="bi-link" onClick={()=>go('History')}>Return to history</button> :
       page==='History' || page==='Alerts' ?
       <ActivityLog key={page} org={org} demo={demo} open={open} kind={page==='History'?'assessments':'alerts'}/> :
-      page==='Overview' ? <div className="bd-grid bo-workspace">
-      {!demo && <Scales/>}
-      {demo ? <DemoForecast prediction={a.prediction}/> : <LiveForecast now={now} feed={feed}/>}
+      page==='Overview' && !demo ? <div className="bd-grid bo-workspace">
+      <Scales/>
+      <LiveForecast now={now} feed={feed}/>
       {assessmentPanel}
       {a && <NetworkGlobe key={a.assessment_id} assessment={a}/>}
       {a && <section className="bd-panel">
@@ -258,11 +269,9 @@ export default function Dashboard({now,feed,record,organizations,select,create,e
           <button className="bd-button" onClick={()=>go('AI report')}>Open report <ArrowRight size={15}/></button>
         </div>
       </section>}
-      {!demo && <Chart/>}
-      {demo ? <section className="bd-panel"><h2><Building2/>Fictional profile</h2>
-        <Rows rows={profileDetails(p)}/><button className="bi-link" onClick={view}>Profile details <ArrowRight size={15}/></button>
-      </section> : <Organization record={record} view={view} edit={edit}/>}
-      {a && <section className={demo?'bd-panel':'bd-panel bo-wide'}>
+      <Chart/>
+      <Organization record={record} view={view} edit={edit}/>
+      {a && <section className="bd-panel bo-wide">
         <div className="bd-line"><h2><Boxes/>Industry findings</h2>
           <button className="bi-link" onClick={()=>go('Assets')}>Assets <ArrowRight size={15}/></button>
         </div>
@@ -270,14 +279,20 @@ export default function Dashboard({now,feed,record,organizations,select,create,e
         <h3>Limitations</h3><List items={a.limitations.slice(0,3)}/>
       </section>}
     </div> : !a ? assessmentPanel : <div className="bd-stack" key={a.assessment_id}>
-      <div className="bd-line">{snapshot}{generate}</div>
-      {page==='Assessment' && <Assessment a={a} go={go}/>}
+      {!demo && <div className="bd-line">{snapshot}{generate}</div>}
+      {page==='Overview' && <DemoOverview a={a} go={go}/>}
+      {page==='Assessment' && (demo
+        ? <DemoAssessment a={a}><Assessment a={a} go={go}/></DemoAssessment>
+        : <Assessment a={a} go={go}/>)}
       {page==='Exposure' && <NetworkGlobe assessment={a}/>}
       {page==='Exposure' && <section className="bd-panel"><h2><Globe2/>Physical exposure</h2><Exposure assessment={a}/></section>}
-      {page==='Assets' && <section className="bd-panel"><h2><Boxes/>Assets and dependencies</h2><Assets assessment={a}/></section>}
+      {page==='Assets' && (demo ? <DemoAssets a={a}/> :
+        <section className="bd-panel"><h2><Boxes/>Assets and dependencies</h2><Assets assessment={a}/></section>)}
       {page==='Evidence' && <section className="bd-panel"><h2>Evidence and sources</h2><Evidence assessment={a}/>
         {!demo && <Lookup busy={busy} open={open}/>}</section>}
-      {page==='AI report' && <Report assessment={a} example={demo?.records.find(r=>r.assessment.assessment_id===a.assessment_id)?.report}/>}
+      {page==='AI report' && (demo
+        ? <DemoReport report={example} go={go}><Report assessment={a} example={example}/></DemoReport>
+        : <Report assessment={a}/>)}
     </div>}
   </div>
 }

@@ -43,7 +43,8 @@ export default function App(){
    return ()=>{window.removeEventListener('hashchange',nav);document.removeEventListener('keydown',close);document.removeEventListener('click',close)}
  },[])
  const replayId=hash.match(/^#replay\/([a-z0-9_-]+)$/i)?.[1]
- const [tab,,Page]=sections.find(([key])=>'#'+key===(replayId?'#replay':hash))||sections[0]
+ const route=replayId?'#replay':hash.startsWith('#impact/')?'#impact':hash
+ const [tab,,Page]=sections.find(([key])=>'#'+key===route)||sections[0]
  const health=useApi('/api/health',30000),now=useApi('/api/now',60000),model=useApi('/api/model')
  const s=now.data,h=health.data
  const mode=!s?(now.error?'offline':'connecting'):Date.parse(s.valid_until)<=Date.now()?'expired':

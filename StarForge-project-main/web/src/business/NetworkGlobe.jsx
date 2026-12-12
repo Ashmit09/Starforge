@@ -33,7 +33,35 @@ function Rings(){
   </svg>
 }
 
-function Earth({site,sun}) {
+// Rotate the view, never the observation time or the selected site's coordinates.
+function followScroll(canvas,globe) {
+  const stage=canvas.closest('.bo-hero')
+  const view=canvas.closest('.bo-viewport')
+  const motion=matchMedia('(min-width: 961px) and (prefers-reduced-motion: no-preference)')
+  let frame=0
+  function update() {
+    frame=0
+    const rect=stage.getBoundingClientRect()
+    const distance=Math.max(1,rect.height-view.offsetHeight)
+    const progress=motion.matches ? Math.min(1,Math.max(0,-rect.top/distance)) : 0
+    globe.orbit(progress)
+    view.style.setProperty('--travel',progress)
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+  const resize=new ResizeObserver(schedule)
+  resize.observe(stage)
+  window.addEventListener('scroll',schedule,{passive:true})
+  motion.addEventListener('change',schedule)
+  update()
+  return ()=>{
+    resize.disconnect()
+    cancelAnimationFrame(frame)
+    window.removeEventListener('scroll',schedule)
+    motion.removeEventListener('change',schedule)
+  }
+}
+
+function Earth({site,sun,journey}) {
   const canvas=useRef(null), pin=useRef(null), api=useRef(null), drag=useRef(null)
   const [zoom,setZoom]=useState(1)
   const [center,setCenter]=useState(0)
@@ -42,6 +70,8 @@ function Earth({site,sun}) {
   useEffect(()=>{
     if(failed)return
     let active=true
+    let cleanup
+
     import('./globeRenderer').then(({createGlobe})=>{
       if(!active)return
       api.current=createGlobe(canvas.current,(left,top,visible)=>{
@@ -53,9 +83,10 @@ function Earth({site,sun}) {
       },()=>fail(true))
       const state=last.current
       api.current.update(state.site,state.sun,state.zoom,true)
+      if(journey) cleanup=followScroll(canvas.current,api.current)
     }).catch(()=>{if(active)fail(true)})
-    return ()=>{active=false;api.current?.dispose();api.current=null}
-  },[failed])
+    return ()=>{active=false;cleanup?.();api.current?.dispose();api.current=null}
+  },[failed,journey])
   useEffect(()=>{
     api.current?.update(site,sun,zoom,last.current.site!==site || last.current.center!==center)
     last.current={site,sun,zoom,center}
@@ -92,7 +123,7 @@ function Earth({site,sun}) {
   </div>
 }
 
-function Explorer({sites,start,example,children}) {
+function Explorer({sites,start,example,children,chapters}) {
   const [index,select]=useState(0)
   const [step,seek]=useState(0)
   const [playing,play]=useState(false)
@@ -122,7 +153,7 @@ function Explorer({sites,start,example,children}) {
           </div>
         </div>
       </div>
-      <Earth sun={sun} site={site}/>
+      <Earth sun={sun} site={site} journey={!!chapters}/>
     </div>
     <div className="bo-clock">
       <div className="bo-state"><Light/><div><strong>{light}</strong><span>Sun elevation {altitude.toFixed(1)}°</span></div></div>
@@ -139,15 +170,16 @@ function Explorer({sites,start,example,children}) {
         <strong>{utc(time,false)}</strong><span>{utc(time).slice(0,10)} · Reset</span>
       </button>
     </div>
+    {chapters}
   </section>
 }
 
-export default function NetworkGlobe({assessment,children}) {
+export default function NetworkGlobe({assessment,children,chapters}) {
   const [today]=useState(()=>Math.floor(Date.now()/60000)*60000)
   const profile=assessment?.business_context
   const sites=useMemo(()=>profile?profile.locations.map((s,index)=>({...s,index})).filter(coordinates):examples,[profile])
   if(!sites.length)return null
-  return <Explorer sites={sites} start={assessment?Date.parse(assessment.prediction.issued):today} example={!assessment}>
+  return <Explorer sites={sites} start={assessment?Date.parse(assessment.prediction.issued):today} example={!assessment} chapters={chapters}>
     {children||<>
       <div className="bi-kicker">Site explorer / 24 hours</div>
       <h2>Follow the daylight</h2>

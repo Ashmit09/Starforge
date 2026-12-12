@@ -1,5 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Card } from '../components/ui'
+import quality from './bulletinQuality.json'
+import {useApi,utc} from '../api'
 import Pipeline from '../components/Pipeline'
 
 const sources = [
@@ -20,12 +22,22 @@ const sources = [
 ]
 
 export default function Research() {
+  const skill=useApi('/api/skill')
+  const model=skill.data?.models?.HelioSentry
   return <div className="console-page">
     <header className="page-heading">
       <div className="eyebrow">StarForge / Software track SW-2</div>
       <h1>Research & sources</h1>
       <p className="study-intro">The observations, methods and published research behind HelioSentry.</p>
     </header>
+    <Card title="Evaluation records">
+      <h3>HelioSentry · 24-hour flare forecast</h3>
+      <p className="text-muted">{model ? <>Held-out test · {skill.data.test_period.map(t=>t.slice(0,10)).join(' to ')} · {model.n.toLocaleString('en')} hours · ROC AUC {model.ROC_AUC.toFixed(4)} · Brier score {model.Brier.toFixed(4)}</> : skill.error?'Test results unavailable':'Loading test results…'}</p>
+      <h3 className="mt-5">Adaption Labs · NOAA bulletin text</h3>
+      <p className="text-muted"><a href={quality.source}>NOAA snapshot ↗</a> · {utc(quality.fetched)} · {quality.unique} distinct notices from {quality.original} records</p>
+      <p>Dataset evaluation · {quality.status}{quality.scores && <> · Before {quality.scores[0]}/10 · After {quality.scores[1]}/10</>}</p>
+      <p className="text-sm text-muted">Text quality is separate from flare forecast accuracy. Generated text stays out of live alerts.</p>
+    </Card>
     <Pipeline />
     <Card title="Scientific references">
       <ul className="reference-grid">

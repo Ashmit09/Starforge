@@ -22,7 +22,7 @@
 .bo-copy .bd-button:hover {background:#1a2b44}
 .bo-location {margin-top:clamp(24px,2.6vw,40px)}
 .bo-location>span {display:block;text-transform:uppercase;font:11px var(--mono);letter-spacing:1.7px;color:#94afca;margin-bottom:10px}
-.bo-location div,.bo-tools,.bo-clock,.bo-state,.bo-value,.bo-range,.bo-sectors span,.bo-scales,.bo-scales div {display:flex;align-items:center}
+.bo-location div,.bo-tools,.bo-clock,.bo-state,.bo-value,.bo-range,.bo-scales,.bo-scales div {display:flex;align-items:center}
 .bo-location select {color-scheme:dark;max-width:48%;background-color:#101b2a;border:1px solid #354966;min-height:36px;font-size:15px;padding:4px 10px;color:white}
 .bo-location small {color:#a9c1dc;margin-left:16px;font:12px var(--mono)}
 .bo-location button,.bo-tools button,.bo-play {display:grid;place-items:center;min-width:36px;min-height:36px;background:#0c1626aa;color:#d7eaff;border:1px solid #354966}
@@ -72,7 +72,6 @@
 .bo-saved .bo-sphere {max-width:435px}
 .bo-saved .bo-copy h2 {font-size:clamp(26px,3vw,42px);letter-spacing:-.045em;margin:14px 0}
 .bo-saved .bo-copy>p {font-size:16px;margin-bottom:12px}
-.bo-overview {margin-top:20px}
 .bo-cities {margin-top:10px}
 .bo-workspace>.bo-stage {grid-column:1/-1}
 .bo-workspace .bo-scales {border-top:0;padding-top:0}
@@ -109,15 +108,6 @@
 .bo-plot svg {width:100%;height:115px;overflow:visible;filter:drop-shadow(0 0 4px #4dc7ff66)}
 .bo-plot input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:crosshair}
 .bo-plot:focus-within {outline:2px solid var(--ice)}
-.bo-title {margin:40px 0 20px}
-.bo-title span {font-size:14px;color:#aabbd4}
-.bo-sectors {display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.bo-sectors button {border:1px solid var(--line);border-radius:16px;text-align:left;padding:20px}
-.bo-sectors button:hover {border-color:var(--ink)}
-.bo-sectors strong {display:block;font-size:18px;letter-spacing:-.03em}
-.bo-sectors .bd-art {display:block;position:static;width:124px;margin:0 auto 20px;transition:transform .25s}
-.bo-sectors button:hover .bd-art {transform:translateY(-4px)}
-.bo-sectors span {font-size:14px;color:var(--ink);gap:8px;margin-top:6px}
 @media(max-width:1050px){
   .bo-copy .bd-actions button {padding-inline:12px;font-size:13px}
   .bo-copy .bd-actions {gap:7px}
@@ -127,7 +117,6 @@
   .bo-clock {gap:15px;padding:15px 18px}
   .bo-scales div {gap:6px}
   .bo-scales span {font-size:13px}
-  .bo-sectors {grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:940px){
   .bo-scales {display:grid;grid-template-columns:repeat(3,1fr) 30px;gap:10px}
@@ -162,19 +151,58 @@
   .bo-scales div:not(:first-child) {grid-column:1/-1;gap:10px}
   .bo-scales div:not(:first-child) strong {margin-left:auto;font-size:14px}
   .bo-saved {padding:0 14px 14px}
-  .bo-sectors {gap:12px}
-  .bo-sectors button {padding:12px}
-  .bo-sectors strong,.bo-sectors span {font-size:13px}
-  .bo-sectors .bd-art {width:85px}
-  .bo-title {margin:26px 0 16px}
   .bo-axis {font-size:10px;gap:5px}
   .bo-time {min-width:0}
   .bo-location select {font-size:16px}
 }
 @media(max-width:380px){
-  .bo-sectors {grid-template-columns:1fr}
-  .bo-sectors .bd-art {float:right;width:53px;margin:0}
-  .bo-sectors strong {font-size:15px}
   .bo-range button {padding-inline:7px}
 }
-@media(prefers-reduced-motion:reduce){.bo-sectors .bd-art {transition:none}}
+
+/* Business landing page. Saved site explorers retain their own layout. */
+.bo-hero .bo-clock {padding:16px 0;background:none;border:0;border-block:1px solid var(--line);border-radius:0;box-shadow:none}
+.bo-observe,.bo-destinations {padding:clamp(42px,8vh,100px) 0 10px}
+.bo-observe .bd-panel {background:none;border:0;border-radius:0;box-shadow:none;padding:22px 0;overflow:visible}
+.bo-observe .bd-solar::before,.bo-observe .bd-solar::after,.bo-observe .bd-raw {display:none}
+.bo-observe .bd-reading {display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:none}
+.bo-observe .bd-reading span {flex:1 1 200px}
+.bo-observe .bd-reading strong {flex:none;white-space:nowrap;color:#ffb075}
+.bo-observe .bd-metrics {gap:24px;margin:16px 0}
+.bo-observe .bd-metrics b {font-size:14px}
+.bo-observe .bo-scales {display:grid;grid-template-columns:1fr auto;gap:12px;padding:18px 0}
+.bo-observe .bo-scales div:first-child {grid-column:1;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap}
+.bo-observe .bo-scales a {grid-area:1/2}
+.bo-observe .bo-scales div:not(:first-child) {grid-column:1/-1}
+.bo-observe .bo-scales strong:last-child {margin-left:auto;background:none;border:0;padding:0;color:var(--ice)}
+.bo-observe .bo-chart {margin-top:12px}
+.bo-destinations {padding-bottom:10vh}
+.bd .bo-destinations h2 {font-size:clamp(34px,3.5vw,58px);letter-spacing:-.05em;margin:12px 0}
+.bo-destinations .db-choices svg:first-child {color:var(--ice);margin:0}
+.bo-destinations .db-choices button:is(:hover,:focus-visible) {color:#ffb475;background:none!important}
+@media(min-width:961px) {
+  .bo-hero {display:grid;grid-template-columns:45% 55%;grid-template-rows:auto auto auto auto}
+  .bo-hero .bo-scene {display:contents}
+  .bo-hero .bo-viewport {grid-area:1/2/5/3;position:sticky;top:0;align-self:start;height:calc(100svh - 84px);min-height:490px}
+  .bo-hero .bo-sphere {scale:calc(1 + var(--travel,0)*.22);translate:0 calc(var(--travel,0)*-3%)}
+  .bo-hero .bo-rings {rotate:calc(var(--travel,0)*-85deg)}
+  .bo-hero .bo-copy {padding-bottom:18px}
+  @media(max-height:780px) {
+    .bo-hero .bo-copy {padding:24px 0 12px}
+    .bo-hero .bo-copy h1 {margin:16px 0;font-size:clamp(50px,5.7vw,72px)}
+    .bo-hero .bo-location {margin-top:20px}
+    .bo-hero .bo-copy .bd-actions {margin:18px 0 10px}
+  }
+  .bo-hero .bo-clock {display:grid;grid-template-columns:1fr auto auto;gap:10px 16px}
+  .bo-hero .bo-time {grid-area:2/1/3/4}
+  .bo-hero .bo-tools {z-index:1}
+  .bo-hero .bo-drag {bottom:3%;left:8%}
+  .bo-hero::before {mask-image:linear-gradient(black 88%,transparent)}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:961px){
+  @supports (animation-timeline:view()) {
+    .bo-observe>.bd-panel,.bo-observe>.bo-scales,.bo-destinations {
+      animation:bo-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 60%
+    }
+    @keyframes bo-reveal {from{opacity:.15;translate:0 32px}to{opacity:1;translate:0 0}}
+  }
+}

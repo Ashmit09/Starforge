@@ -172,3 +172,41 @@ def test_storage_error_and_rollback(client):
     with sqlite3.connect(storage.DATABASE) as db:
         db.execute("PRAGMA user_version = 999")
     assert client.get(PREFIX).status_code == 503
+
+
+def test_duplicate_registration_is_atomic_per_browser(client):
+    """Check the actual router even in environments without the forecasting stack."""
+    def create(name):
+        return client.post(PREFIX, json={**MINIMAL, "display_name": name})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(create, ["Field Ops", "  FIELD   ops  "]))
+    assert sorted(r.status_code for r in responses) == [201, 409]
+    items = client.get(PREFIX).json()["organizations"]
+    assert len(items) == 1 and items[0]["revision"] == 1
+    assert set(items[0]) == {"organization_id", "display_name", "industry", "revision", "updated_at"}
+
+
+def test_industry_change_requires_a_matching_profile_and_preserves_original_revision(client):
+    import json
+
+    first = client.post(PREFIX, json={
+        **MINIMAL, "industry_inputs": {"flight_routes": "Test corridor"},
+        "assets": [{"name": "Test aircraft"}],
+    }).json()
+    url = PREFIX + "/" + first["organization_id"]
+    change = {"industry": "power_infrastructure", "display_name": MINIMAL["display_name"]}
+    mixed = {**change, "industry_inputs": first["profile"]["industry_inputs"]}
+    assert client.put(url, json={"revision": 1, "profile": mixed}).status_code == 422
+    assert client.get(url).json() == first
+    result = client.put(url, json={"revision": 1, "profile": change}).json()
+    assert result["profile_id"] == first["profile_id"] and result["revision"] == 2
+    assert result["profile"]["industry"] == "power_infrastructure"
+    assert "flight_routes" not in result["profile"]["industry_inputs"]
+    assert result["profile"]["assets"] == []
+    with closing(sqlite3.connect(storage.DATABASE)) as db:
+        previous = db.execute(
+            "SELECT payload FROM profile_revisions WHERE organization_id = ? AND revision = 1",
+            (first["organization_id"],),
+        ).fetchone()
+        assert json.loads(previous[0]) == first["profile"]

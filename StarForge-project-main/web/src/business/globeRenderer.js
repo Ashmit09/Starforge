@@ -64,6 +64,7 @@ export function createGlobe(canvas,updatePin,fail) {
     vertexShader:'varying vec2 screen; void main(){screen=position.xy;gl_Position=vec4(screen,0.,1.);}'})
   scene.add(new Mesh(geometry,material))
   let disposed=false,ready=false,frame=0,lon=0,lat=0,goalLon=0,goalLat=0,initialized=false
+  let travel=0
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function draw(){
     frame=0
@@ -106,6 +107,12 @@ export function createGlobe(canvas,updatePin,fail) {
         goalLat=Math.max(-Math.PI/2,site.latitude*Math.PI/180-.12)
         if(!initialized){lon=goalLon;lat=goalLat;initialized=true}
       }
+      schedule()
+    },
+    orbit(progress){
+      if(progress===travel)return
+      goalLon+=(progress-travel)*Math.PI*1.65
+      travel=progress
       schedule()
     },
     drag(x,y){

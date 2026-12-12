@@ -53,8 +53,16 @@ function BulletinCard({item}) {
   </li>
 }
 
-export function Bulletins() {
-  const { data, error, reload } = useApi('/api/alerts',120_000)
+export function Bulletins({feed}={}) {
+  return feed ? <NoticeList {...feed}/> : <LiveNotices/>
+}
+
+function LiveNotices() {
+  const feed=useApi('/api/alerts',120_000)
+  return <NoticeList {...feed}/>
+}
+
+function NoticeList({data,error,reload}) {
   const [filter,setFilter]=useState('all')
   const items=useMemo(()=>(data?.items || []).map(item=>({...item,...describeBulletin(item)}))
     .sort((a,b)=>Date.parse(b.issued)-Date.parse(a.issued)),[data])

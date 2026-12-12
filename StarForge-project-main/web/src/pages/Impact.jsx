@@ -1,49 +1,29 @@
-import { useLayoutEffect, useRef } from 'react'
-import { ArrowDownRight, ArrowUpRight, ChevronDown, RadioTower, Satellite, Zap } from 'lucide-react'
-import { briefingMarkup, updateBriefing } from '../briefing'
-import { Status } from '../components/Readings'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness, Globe2, Layers, RadioTower, Satellite, Zap, Activity } from 'lucide-react'
 import IndustryArt from '../business/IndustryArt'
 import { status } from '../solar/telemetryData'
 import { Bulletins, Source } from '../solar/Telemetry'
 import { useApi, utc } from '../api'
 import ImpactEarth from './ImpactEarth'
+import Operations from './ImpactOperations'
+import { levels, reference, scaleGuide } from './impactLevels'
+import {describeBulletin,feedState} from '../solar/bulletinData'
 import './impact.css'
 
 const scales = [
   {
     key:'R', Icon:RadioTower, title:'Radio blackouts',
     summary:'Solar flares can weaken high-frequency radio signals on Earth’s sunlit side.',
-    details:[
-      'X-rays from a flare can make the upper atmosphere absorb more radio waves.',
-      'Long-distance radio calls can fade or briefly cut out.',
-      'Aircraft and ships using high-frequency radio on sunlit routes.',
-      'The effect depends on the signal path. A blackout need not affect every radio service.',
-    ],
   },
   {
     key:'S', Icon:Satellite, title:'Solar radiation storms',
     summary:'Energetic particles from the Sun can pose a risk to astronauts and spacecraft.',
-    details:[
-      'Fast-moving protons from the Sun can reach space near Earth.',
-      'Exposure can rise for astronauts, particularly during spacewalks.',
-      'Spacecraft electronics, satellite cameras and radio links near the poles.',
-      'NOAA uses particle measurements for this scale. Flare strength alone cannot tell you the radiation level.',
-    ],
   },
   {
     key:'G', Icon:Zap, title:'Geomagnetic storms',
     summary:'Changes in Earth’s magnetic field can affect satellites, navigation and power grids.',
-    details:[
-      'Changes in the solar wind can disturb Earth’s magnetic field.',
-      'Navigation can become less accurate and electrical currents can build up in long power lines.',
-      'Satellite operations, GPS receivers and power grid equipment.',
-      'A solar flare alone cannot establish a geomagnetic storm. The global level cannot predict a local outage.',
-    ],
   },
 ]
-
-const questions = ['What causes it?', 'Why does it matter?', 'What could be affected?', 'What should visitors know?']
-const levels = ['Quiet','Minor','Moderate','Strong','Severe','Extreme']
 
 function readingsFor({data,error}) {
   const current = status(data?.meta,error)==='current' &&
@@ -62,26 +42,40 @@ function Answers({prompts, details}) {
   </div>)}</dl>
 }
 
-function ScaleCard({reading}) {
-  const {key,Icon,title,summary,details,value,current,code} = reading
-  return <article>
-    <details name="earth-scales">
-      <summary>
-        <span className="earth-level">
-          <Icon size={26} aria-hidden="true"/>
-          <span>{current ? levels[value] : value===null ? 'Unavailable' : 'Last reported'}</span>
-          <strong>{code}</strong>
-        </span>
-        <h3>{title}</h3>
-        <span className="earth-description">{summary}</span>
-        <span className="earth-steps" aria-hidden="true">
-          {[1,2,3,4,5].map(n=><span key={n} data-filled={current && value>=n}>{key}{n}</span>)}
-        </span>
-        <span className="earth-toggle">What this means <ChevronDown size={17} aria-hidden="true"/></span>
-      </summary>
-      <Answers prompts={questions} details={details}/>
-    </details>
-  </article>
+
+function LevelLinks({reading, selected}) {
+  return <div className="earth-steps" role="group" aria-label={reading.title+' reference levels'}>
+    {levels.map((name,n)=><a key={n} href={'#impact/scales/'+reading.key+n}
+      aria-current={selected===n?'page':undefined} title={name}>{reading.key}{n}</a>)}
+  </div>
+}
+
+function LevelSlide({reading, selected, observed}) {
+  const {key,Icon,title,summary,current,code}=reading
+  const guide=reference[key]
+  const [threshold,effects]=guide.levels[selected]
+  return <section className="earth-detail" data-scale={key}>
+    <div className="level-plate">
+      <p className="hero-caption">Educational reference</p>
+      <strong>{key}{selected}</strong>
+      <span>{levels[selected]}</span>
+      <LevelLinks reading={reading} selected={selected}/>
+    </div>
+    <div>
+      <p className="hero-caption"><Icon size={17}/> NOAA scale guide</p>
+      <h1>{title}</h1>
+      <p>{summary}</p>
+      <dl>
+        <div><dt>{guide.measure}</dt><dd>{threshold}{selected===0?' · NOAA’s named levels start at 1.':' threshold'}</dd></div>
+        <div><dt>Possible effects</dt><dd>{effects}</dd></div>
+        <div><dt>What to monitor</dt><dd>{guide.monitor}</dd></div>
+      </dl>
+      <p className="level-observation">{current?'NOAA observed':reading.value===null?'Observation unavailable':'Last reported · updates delayed'} <b>{code}</b>
+        {observed.data && <time dateTime={observed.data.observed}>{utc(observed.data.observed)}</time>}
+      </p>
+      <a className="earth-reference" href={scaleGuide} target="_blank" rel="noreferrer">Official NOAA scale definitions <ArrowUpRight size={15}/></a>
+    </div>
+  </section>
 }
 
 const impactQuestions = ['What can be affected?', 'Why can it happen?', 'What conditions matter?', 'What should visitors understand?']
@@ -128,41 +122,93 @@ const impacts = [
   },
 ]
 
-function ImpactStories() {
-  return <section className="earth-section" aria-labelledby="stories-heading">
-    <div className="earth-heading">
-      <div>
-        <p className="hero-caption">Real-world impacts</p>
-        <h2 id="stories-heading">Where space weather matters</h2>
-      </div>
-    </div>
-    <p className="story-note">These illustrations explain possible effects. They do not indicate live conditions or confirmed disruptions.</p>
-    <div className="earth-cards earth-stories">
-      {impacts.map(({industry,title,summary,details})=><article key={industry}>
-        <details name="earth-stories">
-          <summary>
-            <span className="story-art" aria-hidden="true">
-              <span className="earth-surface"/>
-              <IndustryArt industry={industry}/>
-              {industry==='telecommunications' && <svg className="story-link" viewBox="0 0 240 120" preserveAspectRatio="none">
-                <path d="M20 109Q120 -58 220 109" stroke="currentColor" fill="none" strokeDasharray="4 4"/>
-                <circle cx="20" cy="109" r="3"/><circle cx="220" cy="109" r="3"/>
-              </svg>}
-            </span>
-            <h3>{title}</h3>
-            <span className="earth-description">{summary}</span>
-            <span className="earth-toggle">How it happens <ChevronDown size={17} aria-hidden="true"/></span>
-          </summary>
-          <Answers prompts={impactQuestions} details={details}/>
-        </details>
-      </article>)}
+
+function StoryArt({industry}) {
+  return <span className="story-art" data-industry={industry} aria-hidden="true">
+    <span className="earth-surface"/>
+    <IndustryArt industry={industry}/>
+    {industry==='telecommunications' && <svg className="story-link" viewBox="0 0 240 120" preserveAspectRatio="none">
+      <path d="M20 109Q120 -58 220 109" stroke="currentColor" fill="none" strokeDasharray="4 4"/>
+      <circle cx="20" cy="109" r="3"/><circle cx="220" cy="109" r="3"/>
+    </svg>}
+  </span>
+}
+
+function ImpactSlide({item}) {
+  return <section className="earth-detail" data-industry={item.industry}>
+    <StoryArt industry={item.industry}/>
+    <div>
+      <p className="hero-caption">Illustration / Possible effects</p>
+      <h1>{item.title}</h1>
+      <p>{item.summary}</p>
+      <Answers prompts={impactQuestions} details={item.details}/>
     </div>
   </section>
 }
 
+function ImpactStories() {
+  const [index,select]=useState(0)
+  const item=impacts[index]
+  return <section className="earth-hero orbit-story">
+    <ImpactEarth/>
+    <div className="orbit-copy">
+      <p className="hero-caption">Possible effects / 0{index+1} of 04</p>
+      <div key={item.industry} className="orbit-beat">
+        <h1>{item.title}</h1>
+        <p>{item.summary}</p>
+        <a href={'#impact/impacts/'+item.industry}>How it happens <ArrowRight size={17}/></a>
+      </div>
+      <div className="orbit-picker">{impacts.map((entry,i)=>
+        <button key={entry.industry} aria-pressed={i===index} onClick={()=>select(i)}>
+          {['Satellites','Aviation','Radio','Power'][i]}</button>)}</div>
+      <small>Illustrative only · No disruption confirmed</small>
+    </div>
+    <div className="orbit-emblem" key={item.industry}><IndustryArt industry={item.industry}/></div>
+  </section>
+}
+
+function NoticeJourney() {
+  const feed=useApi('/api/alerts',120000)
+  const [selected,select]=useState(null)
+  const items=feed.data?.items || []
+  const index=Math.max(0,items.findIndex(i=>i.product+i.issued===selected))
+  const item=items[index]
+  const notice=item && describeBulletin(item)
+  function move(delta) {
+    const next=items[index+delta]
+    select(next.product+next.issued)
+  }
+  return <>
+    <section className="earth-hero orbit-story">
+      <ImpactEarth/>
+      <div className="orbit-copy">
+        <p className="hero-caption">NOAA bulletins · {feedState(feed.data?.meta,feed.error)}</p>
+        {item ? <>
+          <div className="orbit-beat" key={item.product+item.issued}>
+            <h1>{notice.subject}</h1>
+            <p>{notice.what}</p>
+            <small>{notice.kind} · Issued {utc(item.issued)} · May have expired or changed</small>
+          </div>
+          <div className="orbit-picker">
+            <button disabled={!index} onClick={()=>move(-1)}><ArrowLeft size={16}/> Newer</button>
+            <span>{index+1} / {items.length}</span>
+            <button disabled={index===items.length-1} onClick={()=>move(1)}>Older <ArrowRight size={16}/></button>
+          </div>
+          <details key={item.issued}><summary>Why it matters &amp; original notice</summary>
+            <p>{notice.why}</p><pre>{item.message}</pre></details>
+        </> : <p role="status">{feed.error ? <button onClick={feed.reload}>Feed unavailable · Retry</button> : feed.data?'No notices returned':'Loading NOAA notices…'}</p>}
+        <a href={alerts}>Official NOAA alerts <ArrowUpRight size={15}/></a>
+      </div>
+    </section>
+    <details className="orbit-archive"><summary>Browse and filter all notices</summary>
+      <Bulletins feed={feed}/>
+    </details>
+  </>
+}
+
 const alerts = 'https://www.spaceweather.gov/products/alerts-watches-and-warnings'
 
-function Overview({ observed, readings, onExplore }) {
+function Overview({ observed, readings }) {
   const { data, error } = observed
   const freshness = status(data?.meta,error)
   const condition = !readings.every(r=>r.current) ? 'Unavailable'
@@ -175,7 +221,7 @@ function Overview({ observed, readings, onExplore }) {
         <h1><span>Understanding </span><span>Earth’s </span><span>exposure<b aria-hidden="true">.</b></span></h1>
         <p className="hero-description">See how solar activity can affect radio links, satellite navigation and power grids.</p>
         <div className="hero-actions">
-          <button onClick={onExplore}>Explore effects <ArrowDownRight size={17} aria-hidden="true"/></button>
+          <button onClick={()=>{location.hash='impact/scales'}}>Explore effects <ArrowRight size={17} aria-hidden="true"/></button>
           <a href={alerts}>Official NOAA alerts <ArrowUpRight size={16} aria-hidden="true"/></a>
         </div>
       </div>
@@ -192,56 +238,42 @@ function Overview({ observed, readings, onExplore }) {
       <dl>
         {readings.map(({key,Icon,title,code}) => <div key={key}>
           <dt><Icon aria-hidden="true" size={21}/>{title}</dt>
-          <dd>{code}</dd>
+          <dd>{code==='—' ? code : <a href={'#impact/scales/'+code}>{code}</a>}</dd>
         </div>)}
       </dl>
     </section>
   </>
 }
 
-export default function Impact({ now, mode }) {
-  const ref = useRef(null)
-  const effects = useRef(null)
-  const forecast = now.data
-  const observed = useApi('/api/scales', 60_000)
-  const readings = readingsFor(observed)
-  useLayoutEffect(() => {
-    if (!forecast) return
-    if (!ref.current.firstChild) {
-      ref.current.innerHTML = briefingMarkup()
-        .replace('<h1>Operations briefing</h1>', '<h2>Operations briefing</h2>')
-        .replace('/*SUN*/', '<img src="/sol.png" loading="lazy" alt="" />')
-    }
-    updateBriefing(ref.current, {
-      p: forecast.probability,
-      issued: forecast.issued,
-      drivers: forecast.drivers.map(d => [d.direction, d.text]),
-      mode,
-      alert: forecast.alert,
-    })
-  }, [forecast, mode])
 
-  function explore() {
-    effects.current.focus({preventScroll:true})
-    effects.current.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
-  }
-
-  return <div className="earth-center">
-    <Overview observed={observed} readings={readings} onExplore={explore}/>
-    <section className="earth-section" aria-labelledby="scale-heading">
-      <div className="earth-heading">
-        <div>
-          <p className="hero-caption">NOAA space-weather scales</p>
-          <h2 id="scale-heading" tabIndex={-1} ref={effects}>What do R, S and G mean?</h2>
+function Scales({readings,observed}) {
+  const [key,choose]=useState('R')
+  const reading=readings.find(r=>r.key===key)
+  return <>
+    <section className="earth-hero orbit-story">
+      <ImpactEarth/>
+      <div className="orbit-copy" data-scale={key}>
+        <p className="hero-caption">NOAA / Space weather scales</p>
+        <div className="orbit-picker">
+          {readings.map(({key:k,Icon,code,title})=><button key={k} aria-label={title+' '+code}
+            aria-pressed={key===k} onClick={()=>choose(k)}><Icon size={18}/>{code==='—'?k+' —':code}</button>)}
         </div>
-        <a href="https://www.spaceweather.gov/noaa-scales-explanation">Scale definitions <ArrowUpRight size={16} aria-hidden="true"/></a>
+        <div key={key} className="orbit-beat">
+          <h1>{reading.title}</h1>
+          <p>{reading.summary}</p>
+          <small>{reading.current ? 'Observed · '+reading.code+' · '+levels[reading.value] :
+            reading.value!==null?'Delayed · Last reported '+reading.code : observed.data || observed.error?'Reading unavailable':'Loading…'}
+            {observed.data && ' · '+utc(observed.data.observed)}</small>
+        </div>
+        <div className="orbit-guide">Explore reference levels <ArrowRight size={15}/></div>
+        <LevelLinks reading={reading}/>
+        <a href={scaleGuide}>NOAA definitions <ArrowUpRight size={15}/></a>
       </div>
-      <div className="earth-cards">
-        {readings.map(reading=><ScaleCard key={reading.key} reading={reading}/>)}
-      </div>
+    </section>
+    <details className="orbit-archive"><summary>Sources, geomagnetic outlook &amp; illustration</summary>
       <div className="earth-sources">
         <p>Each scale runs from 1 (minor) to 5 (extreme). Zero means activity is below the first threshold.</p>
-        {observed.data && <Source label="NOAA SWPC observed scales" meta={observed.data.meta} error={observed.error} date={false}/>}
+        {observed.data && <Source label="NOAA SWPC observed scales" meta={observed.data.meta} error={observed.error}/>}
         {observed.data && <p className="impact-outlook">{observed.data.outlook
           ? <>NOAA geomagnetic forecast · <time dateTime={observed.data.outlook.date}>{observed.data.outlook.date} UTC</time> · G{observed.data.outlook.G}
             {status(observed.data.meta,observed.error)!=='current' && ' · Updates delayed'}</>
@@ -252,16 +284,52 @@ export default function Impact({ now, mode }) {
           <p>Surface and cloud maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Resized and encoded as WebP with simulated lighting.</p>
         </details>
       </div>
-    </section>
-    <ImpactStories/>
-    <div className="earth-section earth-notices">
-      <p className="hero-caption">Alerts &amp; advisories</p>
-      <Bulletins/>
-    </div>
-    <div className="earth-section earth-operations">
-      <p className="hero-caption">HelioSentry / Model forecast</p>
-      <Status now={now} mode={mode}/>
-      <div ref={ref} className="impact" hidden={!forecast}/>
+    </details>
+  </>
+}
+
+const views = [
+  ['','Overview',Globe2],['scales','NOAA scales',Activity],['impacts','Real-world impacts',Layers],
+  ['bulletins','Bulletins',Bell],['operations','Operations briefing',BriefcaseBusiness],
+]
+
+export default function Impact({ now, mode, entry }) {
+  const observed = useApi('/api/scales', 60_000)
+  const readings = readingsFor(observed)
+  const [,section,detail] = entry.split('/')
+  const view = views.find(([key])=>key===section)?.[0] || ''
+  const reading = view==='scales' && /^[RSG][0-5]$/.test(detail) && readings.find(r=>r.key===detail[0])
+  const item = view==='impacts' && impacts.find(i=>i.industry===detail)
+  const screen = useRef(null)
+  const previous = useRef(entry)
+  useLayoutEffect(()=>{
+    // Keep native browser history and support directly opened reference links.
+    if (history.state?.impactBack===undefined) {
+      history.replaceState({...history.state,impactBack:previous.current!==entry},'')
+    }
+    if (previous.current!==entry) screen.current.focus({preventScroll:true})
+    previous.current=entry
+  },[entry])
+
+  function back() {
+    if (history.state?.impactBack) history.back()
+    else location.hash=reading||item ? 'impact/'+view : 'impact'
+  }
+
+  return <div className="earth-center">
+    <nav className="earth-nav" aria-label="Earth Impact Center">
+      {view && <button onClick={back}><ArrowLeft size={16}/>Back</button>}
+      {views.map(([key,label,Icon])=><a key={key} href={'#impact'+(key?'/'+key:'')}
+        aria-current={key===view?'page':undefined}><Icon size={16}/>{label}</a>)}
+    </nav>
+    <div className="earth-view" ref={screen} key={entry} tabIndex={-1}>
+      {!view && <Overview observed={observed} readings={readings}/>}
+      {view==='scales' && (reading
+        ? <LevelSlide reading={reading} selected={Number(detail[1])} observed={observed}/>
+        : <Scales observed={observed} readings={readings}/>)}
+      {view==='impacts' && (item ? <ImpactSlide item={item}/> : <ImpactStories/>)}
+      {view==='bulletins' && <NoticeJourney/>}
+      {view==='operations' && <Operations now={now} mode={mode} observed={observed} readings={readings}/>}
     </div>
   </div>
 }

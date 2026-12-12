@@ -138,14 +138,12 @@ export function Evidence({assessment:a,report}) {
   </>
 }
 
-export function DemoForecast({prediction}) {
-  return <section className="bd-panel bd-solar">
-    <div className="bd-line"><h2><Sun/>Simulated forecast</h2><span className="bd-tag">Demo only</span></div>
-    <div className="bd-reading">
-      <strong>{prediction.probability}</strong>
-      <span>Illustrative probability of an M-class or stronger flare peak within {prediction.horizon_h} hours</span>
-    </div>
-    <p className="bd-muted">Fictional input. No live observations or model runs.</p>
-    <details className="bd-details"><summary>Scenario details</summary><ForecastFacts forecast={prediction}/></details>
+export function DemoForecast({prediction,brief=false}) {
+  return <section className="db-weather">
+    <h3><Sun/>{brief?'Current space weather':'Simulated forecast'}</h3>
+    <strong title={String(prediction.probability)}>{pct(prediction.probability)}</strong>
+    <p>Chance of at least one M-class or stronger flare peaking within {prediction.horizon_h} hours.</p>
+    <small>Simulated · <Time value={prediction.issued}/></small>
+    {!brief && <details className="bd-details"><summary>Scenario details</summary><ForecastFacts forecast={prediction}/></details>}
   </section>
 }
