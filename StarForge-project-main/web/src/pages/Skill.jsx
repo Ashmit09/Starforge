@@ -1,3 +1,4 @@
+import ForecastScience from '../components/ForecastScience'
 import Study from '../components/Study'
 import { useApi, fmt, pct } from '../api'
 import { Card, Loading, Stat } from '../components/ui'
@@ -22,6 +23,7 @@ function GateChip({ label, status }) {
 export default function Skill() {
   const { data: m, error } = useApi('/api/skill')
   if (!m) return <Loading what="the skill scorecard" error={error} />
+  if (!m.models?.HelioSentry || !m.models?.Persistence) return <p role="status">A matched comparison is unavailable.</p>
   const hs = m.models.HelioSentry
   const ps = m.models.Persistence
   const rows = Object.entries(m.models)
@@ -29,9 +31,9 @@ export default function Skill() {
 
   return (
     <Study title="How reliable are the forecasts?"
-      summary={`We checked ${m.n_test_hours.toLocaleString()} hourly forecasts against actual solar activity. Each forecast covered the following 24 hours, so consecutive windows overlap.`}
+      overview={<ForecastScience skill={m}/>}
       evidence={[
-        ['Probability estimates', `The average squared error was ${fmt(hs.Brier)}, compared with ${fmt(ps.Brier)} for repeating the previous day’s outcome. Lower error means the estimates were closer to what happened.`],
+        ['Probability estimates', `The average squared error was ${fmt(hs.Brier)}, compared with ${fmt(ps.Brier)} for the historical probability conditional on the previous day’s M+ activity. Lower error means the estimates were closer to what happened.`],
         ['Missed events', `Of the forecast windows that contained an M or X flare, ${pct(hs.POD)} had an alert. A quiet forecast still leaves some chance of a flare.`],
         ['False alarms', `${pct(hs.FAR)} of alerts had no M or X flare within 24 hours. An alert is a reason to check preparedness. Use official guidance for operational changes.`],
       ]}>
@@ -56,7 +58,7 @@ export default function Skill() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Brier score (lower is better)" value={fmt(hs.Brier)} sub={`Persistence ${fmt(ps.Brier)} · ${ci(m.ci95.Brier)}`} color="#ff8a3d" />
-        <Stat label="Brier skill vs persistence" value={`${(hs.BSS_persistence * 100).toFixed(0)}%`} sub={ci(m.ci95.BSS_persistence, 2)} color="#3ddc97" />
+        <Stat label="Brier skill vs persistence" value={`${(hs.BSS_persistence * 100).toFixed(1)}%`} sub={ci(m.ci95.BSS_persistence, 2)} color="#3ddc97" />
         <Stat label="TSS (true skill statistic)" value={fmt(hs.TSS, 2)} sub={`Persistence ${fmt(ps.TSS, 2)} · ${ci(m.ci95.TSS, 2)}`} color="#f5c451" />
         <Stat label="ROC AUC" value={fmt(hs.ROC_AUC)} sub={`POD ${pct(hs.POD)} · FAR ${pct(hs.FAR)}`} color="#5aa9ff" />
       </div>

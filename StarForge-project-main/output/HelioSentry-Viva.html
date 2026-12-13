@@ -1,0 +1,1476 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HelioSentry · The three-hour guide</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#070e1a;color:#e3ebf6;font:18px/1.6 system-ui}aside{position:fixed;top:0;bottom:0;width:300px;background:#101d31;overflow:auto;padding:20px}aside a{display:block;font-size:14px;padding:6px;color:#c5d3e5;text-decoration:none}aside a:hover,aside a.active{color:#ffbc71}input,button{accent-color:#ffab53;background:#1c3550;color:white;border:1px solid #466487;padding:12px;font:inherit;border-radius:7px;width:100%}main{margin-left:300px;padding:0 5vw;max-width:1210px}section{border-bottom:1px solid #334868;padding:54px 0;scroll-margin-top:8px}h1{font-size:clamp(32px,4vw,56px);line-height:1.08;margin:14px 0 26px;letter-spacing:-.04em;color:white}h2{font-size:25px;line-height:1.25;margin-top:36px}b,small{color:#ffba76;letter-spacing:.08em}strong{color:#fff}a,h2,summary{color:#87daff}blockquote,details,.lab{margin:20px 0;padding:10px 22px;border-left:3px solid #f8ac5d;background:#101e32}table{width:100%;border-collapse:collapse;font-size:16px}td,th{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid #29415b}th{color:#90dfff;background:#13233a}td:first-child{color:#ffce91}code{font-size:90%;color:#bceaff}li{margin:10px 0}summary,button{cursor:pointer}output{display:block;font-size:23px;color:#ffc17a;margin:10px auto}button{width:auto;font-size:15px}section,td{overflow-wrap:anywhere}#q{font-size:15px;margin:16px 0}nav{margin-top:16px}@media(max-width:830px){aside{position:static;width:100%;max-height:260px}main{margin:0}body{font-size:16px}td,th{font-size:14px;padding:6px}}@media print{aside,.lab,details{display:none}main{margin:0}section{break-before:page}*{color:black!important;background:white!important;font-size:11pt}h1{font-size:20pt}}</style>
+<aside><b>HELIOSENTRY</b><br>Code Geass · Viva lab<input type=search id=q placeholder="Search terms, files or topics" aria-label="Search guide"><button id=reset>Show all chapters</button><nav><a href="#p1">01　Your three-hour rehearsal</a><a href="#p2">02　Start like a beginner</a><a href="#p3">03　Maths without fear</a><a href="#p4">04　Read one real forecast</a><a href="#p5">05　Solar science from zero</a><a href="#p6">06　Where the data comes from</a><a href="#p7">07　How historical data becomes a dataset</a><a href="#p8">08　Aggregation you can calculate by hand</a><a href="#p9">09　How a computer learns from examples</a><a href="#p10">10　Two learners, one forecast</a><a href="#p11">11　Why the probability changes twice</a><a href="#p12">12　Why did it predict that?</a><a href="#p13">13　The solar-region calculation</a><a href="#p14">14　How do we know it works?</a><a href="#p15">15　Scores that judges often mix up</a><a href="#p16">16　The NOAA comparison is a different test</a><a href="#p17">17　Website tour · Sun to Earth</a><a href="#p18">18　Website tour · evidence and history</a><a href="#p19">19　How business intelligence works</a><a href="#p20">20　Why the globe matters</a><a href="#p21">21　Code tour · find the right line</a><a href="#p22">22　Code tour · the web application</a><a href="#p23">23　What the API actually returns</a><a href="#p24">24　Short forms · space and instruments</a><a href="#p25">25　Short forms · models and software</a><a href="#p26">26　Quick viva · try before reading</a><a href="#p27">27　Your final rehearsal</a><a href="#p28">28　17 X-ray clues</a><a href="#p29">29　11 flare-history clues</a><a href="#p30">30　17 active-region clues</a></nav></aside><main><section id="p1"><small>CHAPTER 1 OF 30</small><h1>Your three-hour rehearsal</h1><p><strong>Code Geass · Software track (dark side) · SW-2 · Team leader Ahlaam Asif</strong></p>
+<blockquote>
+<p>HelioSentry estimates the chance that at least one M-class or stronger solar flare will peak in the GOES event record in the next 24 hours. It then helps operators decide what evidence to check.</p>
+</blockquote>
+<p>Imagine a pilot asking whether a radio link will work tomorrow. A satellite sees solar X-rays. We summarize recent solar activity, estimate the chance of a strong flare, then look at daylight, radio dependencies and official notices. To confirm an actual outage we still need local reports.</p>
+<h2>How to spend 180 minutes</h2>
+<table>
+<thead>
+<tr>
+<th>Minutes</th>
+<th>Task</th>
+<th>Prove you understand it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–15</td>
+<td>Read the next two pages aloud.</td>
+<td>Explain B4.8 vs 8.3% without notes.</td>
+</tr>
+<tr>
+<td>15–40</td>
+<td>Open the feed links and follow the code.</td>
+<td>Show exactly where Python calls NOAA.</td>
+</tr>
+<tr>
+<td>40–65</td>
+<td>Calculate one hourly feature and one label.</td>
+<td>Explain why 60 readings become one summary.</td>
+</tr>
+<tr>
+<td>65–95</td>
+<td>Study both models, calibration and SHAP.</td>
+<td>Reproduce 8.30% and explain the threshold.</td>
+</tr>
+<tr>
+<td>95–120</td>
+<td>Work the comparison and error examples.</td>
+<td>Defend 24.6% and admit where the model ties.</td>
+</tr>
+<tr>
+<td>120–150</td>
+<td>Walk the website and one business demo.</td>
+<td>Separate observed, predicted and simulated information.</td>
+</tr>
+<tr>
+<td>150–170</td>
+<td>Practice the code tour and questions.</td>
+<td>Locate five functions in under 60 seconds.</td>
+</tr>
+<tr>
+<td>170–180</td>
+<td>Do one uninterrupted pitch.</td>
+<td>Close the notes. Answer a teammate&#39;s follow-up.</td>
+</tr>
+</tbody></table>
+<p><strong>If you freeze</strong>, ask yourself which of four things you are looking at. A reading describes the Sun now. A forecast describes a possible future event. A NOAA bulletin describes a specific official product. An assessment combines evidence with an organization’s dependencies.</p>
+<p><strong>Build scope.</strong> This guide follows the local project, model run <code>92fd0b48</code>, the saved evaluation and a captured API response. Numbers in that example stay fixed as the website updates. The site links require the local server. The guide itself works offline.</p>
+</section><section id="p2"><small>CHAPTER 2 OF 30</small><h1>Start like a beginner</h1><p>Imagine the school is deciding whether to play cricket outdoors tomorrow. Your class has a notebook. Each day someone writes down how dark the clouds were, how hot it was and whether it rained later.</p>
+<table>
+<thead>
+<tr>
+<th>At school</th>
+<th>In HelioSentry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A thermometer measures temperature.</td>
+<td>A satellite sensor measures solar X-rays.</td>
+</tr>
+<tr>
+<td>The notebook has old days and what happened next.</td>
+<td>We have old solar readings and recorded flare peaks.</td>
+</tr>
+<tr>
+<td>A child learns that some combinations often come before rain.</td>
+<td>A model learns patterns from the old records.</td>
+</tr>
+<tr>
+<td>We give the child today&#39;s clues with the answer hidden.</td>
+<td>We run the model on recent data. This is inference.</td>
+</tr>
+<tr>
+<td>The child says rain is possible.</td>
+<td>The model gives a probability of a strong flare.</td>
+</tr>
+<tr>
+<td>The teacher checks the field before cancelling cricket.</td>
+<td>An operator checks the actual route, equipment and local reports.</td>
+</tr>
+</tbody></table>
+<p><strong>Now remove the analogy.</strong> The Sun is a star made of very hot electrically charged gas called plasma. Its magnetic fields can twist and store energy. A sudden release can send out extra light, including invisible X-rays. A spacecraft measures how much arrives. We want to know whether a particularly strong burst is likely soon.</p>
+<h2>What is a computer doing?</h2>
+<p>A <strong>file</strong> stores information. A <strong>folder</strong> holds files. A <strong>program</strong> is a recipe. A <strong>function</strong> is one reusable step in that recipe. A <strong>library</strong> gives us steps someone has already written. Python is the language of our calculation code. JavaScript is the language running the website in the browser.</p>
+<p>A <strong>server</strong> is a program that answers requests. A <strong>client</strong> is the program asking, here your browser. An <strong>API</strong> is an agreed way for them to ask and answer. The <strong>backend</strong> calculates and serves data. The <strong>frontend</strong> draws what you see. A <strong>database</strong> keeps records after the page closes.</p>
+<blockquote>
+<p>Teach it back. Cover the table. What is the thermometer? What is the notebook? What is the forecast? Who decides what to do? If you can answer those, you understand the system before seeing any code.</p>
+</blockquote>
+</section><section id="p3"><small>CHAPTER 3 OF 30</small><h1>Maths without fear</h1><p>Imagine 100 identical-looking bags. Eight contain a red ball. Pick one without looking. Your chance of red is eight out of 100, or 8 ÷ 100 = 0.08 = 8%. You cannot say which bag contains red.</p>
+<ul>
+<li><strong>Probability</strong> is a number from zero to one. Multiply by 100 to show a percentage. A chance of 8.3% still allows the event. A single outcome cannot establish whether a probability was good.</li>
+<li><strong>Average or mean</strong> means add then divide by the count. A pair of 10 and 14 averages to 12. <strong>Median</strong> is the middle after sorting. In 2, 3, 100 the median is 3. That is why it can be useful when filling gaps.</li>
+<li><strong>Maximum</strong> is the biggest. <strong>Minimum</strong> is the smallest. <strong>Trend</strong> describes change. <strong>Spread</strong> describes how far apart the values are. A percentile is a point in a sorted list. The 10th percentile gives a sense of the lower background.</li>
+<li><strong>A square</strong> means multiply a number by itself. (−2)² = 4. A <strong>square root</strong> reverses this for positive values. √9 = 3. An <strong>absolute value</strong> ignores sign.</li>
+<li><strong>10³</strong> means 10 × 10 × 10. <strong>10⁻³</strong> means 1 ÷ 1000. The small minus in the exponent does not mean the measurement is negative.</li>
+<li><strong>A logarithm</strong> asks “what power gives this number?” log₁₀(100) = 2 because 10² = 100. ln uses the number e instead of 10. exp(x) means e raised to x.</li>
+<li><strong>T</strong> is our clock time. <strong>X</strong> is a table of clues. <strong>y</strong> is an answer, zero or one. <strong>p</strong> is the chance we predict. <strong>N</strong> is how many examples. <strong>Σ</strong> means add. <strong>≥</strong> means greater than or equal to.</li>
+<li><strong>A rate</strong> counts how often something happens per unit of time. A probability asks whether something happens at least once. Two flares in one day count as two events but only one yes for that day.</li>
+</ul>
+<p><strong>Mini-test.</strong> Model A says 10%, model B says 20%. Their average is 15%. That 15% belongs to a future event. It does not mean the model is 15% accurate.</p>
+</section><section id="p4"><small>CHAPTER 4 OF 30</small><h1>Read one real forecast</h1><p><strong>Start here.</strong> The running app returned this snapshot on 13 December 2026. The forecast starts at <strong>02:17 UTC, or 07:47 IST</strong>, and ends at the same time the following day. The server generated it at 02:20:05 UTC.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Exact thing to look at</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Observe</td>
+<td>GOES-18 · 4.8188 × 10⁻⁷ W/m²</td>
+<td>X-ray intensity equivalent to B4.8.</td>
+</tr>
+<tr>
+<td>2. Summarize</td>
+<td>45 values at the issue time</td>
+<td>17 flux + 11 flare-history + 17 region inputs.</td>
+</tr>
+<tr>
+<td>3. Predict twice</td>
+<td>LightGBM 12.2503% · logistic 12.7146%</td>
+<td>Two different methods answer the same question.</td>
+</tr>
+<tr>
+<td>4. Average</td>
+<td>(12.2503 + 12.7146) ÷ 2 ≈ 12.4825%</td>
+<td>This is the raw ensemble estimate.</td>
+</tr>
+<tr>
+<td>5. Calibrate</td>
+<td>12.4825% → 8.2990%</td>
+<td>The learned mapping corrects systematic errors.</td>
+</tr>
+<tr>
+<td>6. Decide</td>
+<td>8.2990% &lt; 18.28125%</td>
+<td>The model&#39;s alert flag was false. NOAA has separate alerts.</td>
+</tr>
+</tbody></table>
+<h2>Why did 12.48 become 8.30?</h2>
+<p>I checked the fitted calibration table from <a href="http://127.0.0.1:8000/api/model">the model endpoint</a>. In this model, raw scores from roughly <strong>9.124% to 13.496%</strong> map to the same 8.299% plateau. This explains why the percentage can stay unchanged while the X-ray reading moves. The table was learned from historical examples. There is no universal subtraction of four points.</p>
+<h2>How to show the proof</h2>
+<p>Open <a href="http://127.0.0.1:8000/api/now">the current forecast JSON</a>. Search for <code>issued</code>, <code>flux_class</code>, <code>inference.lightgbm</code> (look inside inference), <code>logistic</code>, <code>raw</code>, <code>probability</code>, <code>threshold</code>, <code>alert</code>, <code>sources</code> and <code>stale</code>. Multiply probability by 100. The original 01:01 UTC presentation screenshot used B4.4. It is a different snapshot.</p>
+<blockquote>
+<p>Think of 8.3% as roughly eight event windows per hundred comparable windows if perfectly calibrated. It says nothing about the percentage of the Sun that flares, the probability of an outage or the percentage of correct predictions.</p>
+</blockquote>
+</section><section id="p5"><small>CHAPTER 5 OF 30</small><h1>Solar science from zero</h1><p>A <strong>sunspot</strong> looks dark because it is cooler than nearby solar material. A magnetically active area can contain many spots. Magnetic fields can store energy. When their arrangement changes rapidly, a <strong>solar flare</strong> can release energy as radiation. A flare’s X-rays can alter Earth’s electrically charged upper atmosphere, the <strong>ionosphere</strong>.</p>
+<p><strong>Flux</strong> means power arriving per unit area. Imagine a one-square-metre detector facing the Sun. The long GOES X-ray band covers 0.1–0.8 nanometres. A reading of 4.8188 × 10⁻⁷ W/m² means 0.00000048188 watts per square metre in that band.</p>
+<table>
+<thead>
+<tr>
+<th>Class starts at</th>
+<th>W/m²</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>10⁻⁸</td>
+<td>Each next letter starts ten times higher.</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>10⁻⁷</td>
+<td>4.8188 × 10⁻⁷ ÷ 10⁻⁷ ≈ B4.8.</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>10⁻⁶</td>
+<td>C9.9 is just below M1.0.</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>10⁻⁵</td>
+<td>This is our event threshold.</td>
+</tr>
+<tr>
+<td>X1</td>
+<td>10⁻⁴</td>
+<td>X2 is twice X1 and twenty times M1.</td>
+</tr>
+</tbody></table>
+<p><strong>A current flux equivalent is different from an event peak.</strong> An instantaneous B4.8 reading does not establish a recorded B4.8 flare. We use the peak catalogue to label events.</p>
+<h2>Three different ways Earth can be affected</h2>
+<ul>
+<li><strong>R · Radio blackout.</strong> Flare X-rays can increase absorption of high-frequency radio on the sunlit side. Think of a long-range radio link.</li>
+<li><strong>S · Solar radiation storm.</strong> Energetic particles, especially protons, can affect spacecraft electronics and raise exposure on polar routes. Look for particle measurements.</li>
+<li><strong>G · Geomagnetic storm.</strong> Disturbed solar wind can disrupt Earth&#39;s magnetic environment. Check geomagnetic observations for navigation, aurora or grid questions.</li>
+</ul>
+<p>A <strong>CME</strong> is a coronal mass ejection, a cloud of plasma and magnetic field. A flare may occur without one. Even an eruption must have suitable direction and magnetic conditions to drive a major Earth storm. R, S and G each use 1 minor, 2 moderate, 3 strong, 4 severe, 5 extreme. Zero means below the first threshold.</p>
+<p><a href="https://www.spaceweather.gov/phenomena/solar-flares-radio-blackouts">NOAA radio physics</a> · <a href="https://www.spaceweather.gov/noaa-scales-explanation">Official scales</a></p>
+</section><section id="p6"><small>CHAPTER 6 OF 30</small><h1>Where the data comes from</h1><p><strong>We make network requests.</strong> For the forecast, Python calls public NOAA data feeds using the <strong>requests</strong> library. HTTPS is the secure connection. GET means “send me this resource.” JSON is the format of most replies. We do not read numbers off pictures of a NOAA webpage.</p>
+<h2>Open the actual live feeds</h2>
+<p>These links are the configured addresses. Their contents and availability change. Base host is <code>https://services.swpc.noaa.gov</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Click to inspect</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.json">GOES X-rays · seven days</a></td>
+<td>Minute readings. Inspect time_tag, satellite, energy and flux.</td>
+</tr>
+<tr>
+<td><a href="https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json">GOES flare reports · seven days</a></td>
+<td>Event peaks. Inspect max_time, max_xrlong and max_class.</td>
+</tr>
+<tr>
+<td><a href="https://services.swpc.noaa.gov/text/srs.txt">Daily Solar Region Summary</a></td>
+<td>Text input for sunspot counts, area and magnetic classes.</td>
+</tr>
+<tr>
+<td><a href="https://services.swpc.noaa.gov/json/solar_regions.json">Region JSON</a></td>
+<td>Watchlist context and NOAA region probabilities.</td>
+</tr>
+<tr>
+<td><a href="https://services.swpc.noaa.gov/json/solar_probabilities.json">NOAA solar probabilities</a></td>
+<td>Official outlook for comparison. We do not feed its probability into our model.</td>
+</tr>
+<tr>
+<td><a href="https://services.swpc.noaa.gov/products/noaa-scales.json">R/S/G readings</a> · <a href="https://services.swpc.noaa.gov/products/alerts.json">Bulletins</a></td>
+<td>Earth context. Kept separate from the 45 predictors.</td>
+</tr>
+<tr>
+<td><a href="https://api.helioviewer.org/docs/v2/">Helioviewer API</a> · <a href="https://science.nasa.gov/mission/sdo/">NASA SDO</a></td>
+<td>Solar images and metadata. The classifier reads structured values, not image pixels.</td>
+</tr>
+</tbody></table>
+<h2>Walk the live code</h2>
+<ol>
+<li><strong>Addresses</strong> live in <code>heliosentry/config.py</code>. The feed map and SRS text URL are in <code>heliosentry/live.py</code>.</li>
+<li><strong>Fetch</strong> in <code>heliosentry/feeds.py → download()</code> using <code>requests.get()</code>. Feed.read() checks cache and refresh timing. LiveEngine.cycle() collects independent feeds concurrently.</li>
+<li><strong>Cadence.</strong> The backend schedules a cycle every 60 seconds by default. X-rays have a 45-second cache interval, flare reports 55 seconds, daily products 600 seconds. That does not mean NOAA publishes a new report every minute.</li>
+<li><strong>Separate website request.</strong> React uses the browser&#39;s fetch() to ask our FastAPI backend for JSON. A visitor opening the forecast does not trigger model training.</li>
+</ol>
+</section><section id="p7"><small>CHAPTER 7 OF 30</small><h1>How historical data becomes a dataset</h1><p>The model learned from historical files. It can run now using the saved model files and recent input data. The full raw training archive is absent from this checkout. The build log reports <strong>270,768 hourly rows</strong> and <strong>82,208 flare events including 6,069 M+</strong>. These are documented counts, not a fresh recount.</p>
+<table>
+<thead>
+<tr>
+<th>Data and exact location</th>
+<th>What Python does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.ncei.noaa.gov/data/goes-space-environment-monitor/access/science/xrs/">GOES 8–15 archive</a> · <a href="https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/">GOES 16–19</a></td>
+<td>download_xrs() finds the science-quality one-minute NetCDF files. xarray.open_dataset() reads the arrays.</td>
+</tr>
+<tr>
+<td><a href="https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/multi/l2/data/xrsf-l2-flrpt_science/csv/">Composite peak report</a></td>
+<td>pandas.read_csv() reads peak time, irradiance and region. Missing peak flux can be recovered from a reported class.</td>
+</tr>
+<tr>
+<td><a href="https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_region_summaries/">Solar Region Summaries</a></td>
+<td>srs.py uses regular expressions to parse dated text reports. Archived reports are assigned 00:30 UTC availability.</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.5281/zenodo.16620803">NOAA forecast archive on Zenodo</a></td>
+<td>Daily M_24 values are used to evaluate a comparison. They are separate from training labels.</td>
+</tr>
+</tbody></table>
+<h2>What if two satellites saw the same minute?</h2>
+<p>In <code>xrs.py</code>, reject bad quality flags and nonpositive flux. Remove duplicate minutes. For each day, the project&#39;s primary satellite is the most common source in the composite flare report. Carry the choice through quiet days. Fill gaps from other satellites, newer first. This is a selection process, not an average of all satellites. It is a retrospective reconstruction.</p>
+<h2>Where does the result go?</h2>
+<p><code>download.py</code> uses requests.Session().get() and streamed downloads. The expected rebuild locations are <code>data/raw/</code> and <code>data/processed/</code>. <code>dataset.py → build()</code> joins features and outcomes, then writes <code>dataset.parquet</code>. Parquet is a compact column-based table. pandas handles labeled tables, NumPy handles arrays and calculations, PyArrow supports Parquet. xarray and NetCDF support are needed for archive processing. No need to rebuild for the viva.</p>
+</section><section id="p8"><small>CHAPTER 8 OF 30</small><h1>Aggregation you can calculate by hand</h1><p><strong>One row represents one issue time T.</strong> It is like a photograph of the information available then. A feature is one number in that row. The label is what happened later.</p>
+<h2>1 · Clean and align time</h2>
+<p>Live <code>parse_xrays()</code> reads UTC times, rounds down to minutes, converts flux to numbers and pivots energy bands into columns, keeping the last entry for a repeated minute and band. It discards invalid long-band values and guards against implausibly future timestamps. XRSA is 0.05–0.4 nm. XRSB is 0.1–0.8 nm and drives the X-ray features.</p>
+<h2>2 · Compress the range</h2>
+<p>Put three illustrative readings in one hour. Assume the other minutes are missing.</p>
+<table>
+<thead>
+<tr>
+<th>Raw XRSB</th>
+<th>log₁₀ of flux</th>
+<th>Intuition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0.0000001</td>
+<td>−7</td>
+<td>B1</td>
+</tr>
+<tr>
+<td>0.000001</td>
+<td>−6</td>
+<td>C1</td>
+</tr>
+<tr>
+<td>0.00001</td>
+<td>−5</td>
+<td>M1</td>
+</tr>
+</tbody></table>
+<p>The maximum log flux is −5. The average log flux is (−7 − 6 − 5) ÷ 3 = −6. The last is −5. Count = 3. <strong>A rise of one log unit means ten times the original flux.</strong> Averaging logs and then converting back gives a geometric mean. It differs from averaging raw watts.</p>
+<h2>3 · Group minutes into rolling windows</h2>
+<p><code>features.py → hourly_bins()</code> uses pandas resample. A bin ending at 02:17 includes times after 01:17 through 02:17, including the latter. The live anchor is the newest valid long-band minute. The training grid is on whole hours. Missing hours stay visible. Use the hourly means, peaks, counts and latest readings to build longer windows.</p>
+<h2>4 · Join the three families</h2>
+<p><code>build_features()</code> concatenates X-ray summaries, historical peak counts and the latest issued region report. A backward time join accepts a region report up to three days old. There is also a separate, stricter live freshness policy. LiveEngine.refresh_context() retains up to 400 days of recent archived flares by default and checks for missing recent region summaries. Live seven-day flare data joins archived context so 27-day and 81-day histories are possible.</p>
+<blockquote>
+<p>Practice question. If one flare stays above M1 for two hours, do we count two flares? No. Two hourly bins can cross a threshold while the event catalogue contains a single peak.</p>
+</blockquote>
+</section><section id="p9"><small>CHAPTER 9 OF 30</small><h1>How a computer learns from examples</h1><p>Imagine a teacher hands you a stack of old weather cards. Each front shows clouds, wind and temperature. The back answers “Did it rain in the next day?” You study old cards, then guess the answer on a new card without turning it over. That is <strong>supervised machine learning</strong>. For HelioSentry, replace rain with an M+ flare.</p>
+<h2>The front and back of one card</h2>
+<table>
+<thead>
+<tr>
+<th>Front · X, known at noon</th>
+<th>Back · y, checked tomorrow</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>How bright are the X-rays? Did flares happen earlier? How large are the spots?</td>
+<td>1 if at least one M+ flare peaks after noon and by noon tomorrow. Otherwise 0.</td>
+</tr>
+</tbody></table>
+<p>The real front has 45 numbers. A hypothesis is a proposed rule. The algorithm is the recipe for finding useful rules. The trained model is the saved result of applying the recipe. Inference is using the saved result on a new card.</p>
+<p><strong>The label rule</strong> is y(T) = 1 if any recorded peak satisfies T &lt; peak ≤ T + 24 h and flux ≥ 0.00001 W/m². Otherwise y = 0. A peak exactly at noon today belongs to history. A peak exactly at noon tomorrow counts. Five qualifying peaks still give 1. A 24-hour window is the problem definition and useful for planning. It is not a physical travel time.</p>
+<h2>How we avoid showing the answer early</h2>
+<ul>
+<li><strong>Train on 1996–2021.</strong> The algorithm learns relationships. The row can use earlier flare counts but cannot use its own future outcome as an input.</li>
+<li><strong>Validate in 2022.</strong> Use this period for checking choices and calibration alongside earlier held-out predictions. A 24-hour gap before each split protects the next period from overlapping training labels.</li>
+<li><strong>Test from 1 Jan 2023 to 22 Nov 2026.</strong> Score the later period. Adjacent issue times overlap. They are not independent solar events.</li>
+<li><strong>Out-of-fold (OOF)</strong> means scoring examples a particular fit did not study. For example, learn from earlier years and score 2015. Repeat forward through time. Selection uses 2009–2022 annual predictions, with leave-one-year-out calibration checks.</li>
+</ul>
+<p><strong>Be honest about limits.</strong> These are retrospective tests on reconstructed archives. The project evaluated two model generations on this period. A stronger future test would lock the model, log forecasts before each outcome, then score the log.</p>
+</section><section id="p10"><small>CHAPTER 10 OF 30</small><h1>Two learners, one forecast</h1><h2>Learner A · Logistic regression</h2>
+<p>Imagine a scorekeeper. Each clue gets a weight. The scorekeeper adds the weighted clues, then squeezes the total between 0 and 1. “Regression” in the name can be confusing. Here it estimates the probability of a yes/no event.</p>
+<ol>
+<li>Replace missing inputs with training medians. Standardize each value using <strong>z = (x − mean) ÷ standard deviation</strong>. If a value is 12, the usual value is 10 and the usual spread is 2, z = 1.</li>
+<li>Add weighted values <strong>s = b + Σ wⱼzⱼ</strong>. The symbol Σ means “add all these terms.” b is the starting score. The weights come from training.</li>
+<li>Use the sigmoid <strong>p = 1 ÷ (1 + e⁻ˢ)</strong>. e is about 2.718. A score of zero gives 50%. A negative score of −2 gives about 11.9%. The model uses regularization (C = 0.5) to discourage very large weights.</li>
+</ol>
+<h2>Learner B · LightGBM</h2>
+<p>Think of a guessing game. “Was the recent X-ray peak high?” Then “Were there many recent flares?” Branches lead to a leaf with a numerical contribution. Those questions illustrate the idea. The actual learned splits live in <code>artifacts/model.txt</code>.</p>
+<p><strong>Boosting</strong> adds small trees one after another. Each one tries to improve the mistakes left by earlier trees. In simplified notation, new score = old score + learning rate × new tree contribution. For binary prediction, the sigmoid turns the total score into a probability. A model can learn that two clues matter more together than separately.</p>
+<p>Our saved model has <strong>125 trees and 38 direction-constrained inputs</strong>. Holding the other clues fixed, certain larger flux features cannot decrease the tree score. More hours since a flare cannot increase it for constrained time-since features. This is a modeling assumption, not a law of nature.</p>
+<h2>How does it know it made a mistake?</h2>
+<p>For a yes, loss = −ln(p). For a no, loss = −ln(1−p). A confident wrong answer costs more. This binary log loss drives learning. The Brier score later measures squared probability error. We compare model families using held-out years. We do not hardcode the live result.</p>
+</section><section id="p11"><small>CHAPTER 11 OF 30</small><h1>Why the probability changes twice</h1><h2>1 · Ensemble means a team</h2>
+<p>The tree model can recognize combinations. Logistic regression gives a simpler weighted view. We selected a combination on historical comparisons. Two models do not automatically guarantee better results.</p>
+<blockquote>
+<p>p(raw) = (p(tree) + p(logistic)) ÷ 2 = (0.1225033 + 0.1271459) ÷ 2 ≈ 0.1248246</p>
+</blockquote>
+<h2>2 · Calibration means checking the scorekeeper</h2>
+<p>Suppose a friend said “70% chance” on 100 similar occasions but it happened only 50 times. You might lower your trust in that number. <strong>Isotonic regression</strong> learns such corrections from actual held-out examples. Higher raw scores cannot be assigned lower probabilities than lower raw scores. Multiple scores may tie.</p>
+<p>Technically it chooses a nondecreasing function g that minimizes Σ(yᵢ − g(rawᵢ))². When adjacent groups violate that ordering, it pools them. The fitted model interpolates between its learned points. The final p = g(raw). Calibration uses 2009–2021 out-of-fold scores plus 2022 validation scores. It can raise or lower the answer. On the validation set, the saved Brier score went from 0.14495 to 0.14382. That same year helped fit the mapping.</p>
+<h2>3 · An alert is a separate decision</h2>
+<p>A school can set a rule to carry an umbrella when the chance of rain reaches some cutoff. Changing that cutoff changes how often people carry umbrellas. It does not change the weather forecast.</p>
+<p>Our active rule is <strong>rate81c</strong>. Consider hourly issue times in the past 81 days whose 24-hour outcomes have finished by now. Count the fraction with a qualifying flare. Clamp the result between 5% and 60%. If there is insufficient history, the configured fallback is 31%. Send the internal yes flag when p ≥ cutoff. In our capture, 8.30% was below 18.28125%.</p>
+<p><strong>Three separate labels.</strong> The API&#39;s LOW / MODERATE / HIGH / SEVERE probability bins use boundaries 10%, 30% and 60%. The model alert uses the adaptive cutoff. NOAA R, S and G levels come from another service. None tells an operator that equipment has failed.</p>
+</section><section id="p12"><small>CHAPTER 12 OF 30</small><h1>Why did it predict that?</h1><p><strong>SHAP is like sharing credit for a team answer.</strong> Start from a typical model score. Ask how much each clue changes the answer when added in different orders. Average that clue’s extra contribution. This accounts for the fact that clues can interact.</p>
+<h2>Follow this captured example</h2>
+<p>The last three days&#39; background was relatively low and pulled the score down (−0.458). The current X-ray level pushed it up (+0.439). There were 43 other clues. Two opposing influences can coexist. These contributions are in <strong>log-odds</strong>, never percentage points.</p>
+<p><strong>Odds</strong> compare the chance of yes to the chance of no. For a 20% chance, odds = 0.2 ÷ 0.8 = 0.25, or one to four. Log-odds = ln(p ÷ (1 − p)). SHAP adds on this score scale.</p>
+<ul>
+<li><strong>TreeSHAP</strong> explains the LightGBM margin. For the standardized logistic model, the code uses coefficient × standardized input relative to the training mean.</li>
+<li><strong>Per model</strong>, baseline + sum of contributions = model score. The code verifies the margins. Across members the explanation averages their log-odds contributions.</li>
+<li>In the capture, mean baseline −3.3874 plus contributions totaling about +1.4397 gives a mean score of −1.9477. The forecast pipeline averages two probabilities, then calibrates. A sigmoid of the mean SHAP score is not the final forecast.</li>
+<li><strong>Local</strong> asks why this particular score moved. <strong>Global</strong> asks which inputs tend to matter over many examples. Neither proves physical causation.</li>
+</ul>
+<h2>Where to find it</h2>
+<p><code>heliosentry/explain.py → Explainer.local()</code> and <code>shap_values()</code> compute contributions. <code>inference_view.py → inspect_prediction()</code> checks the model trace. If explanation generation fails, the code can still return the forecast with no explanation. The browser gets the local explanation inside <strong>/api/now</strong>. <strong>/api/importance</strong> is a separate global view.</p>
+<blockquote>
+<p>Answer aloud. “SHAP tells us which clues the model used. It cannot tell us what physically caused a flare. We explain the underlying scores and calibrate the resulting probabilities separately.”</p>
+</blockquote>
+</section><section id="p13"><small>CHAPTER 13 OF 30</small><h1>The solar-region calculation</h1><p>Imagine two shops. One sold one umbrella on its only day open. The other sold 80 across 100 days. A single lucky day is weak evidence. The region model handles small groups by borrowing information from a wider group.</p>
+<h2>Four small operations</h2>
+<ol>
+<li><strong>Group by appearance and magnetic structure.</strong> McIntosh codes describe sunspot group shape, penumbra and distribution. Mount Wilson or Hale classes describe magnetic structure. A delta configuration signals nearby opposite polarities within a shared penumbra.</li>
+<li><strong>Shrink rare estimates.</strong> Rate = (observed M+ count + 20 × prior rate) ÷ (region-days + 20). For 2 flares in 10 region-days with prior 0.05, the result is (2 + 1) ÷ 30 = 0.10, instead of the unstable 0.20. This example is illustrative.</li>
+<li><strong>Blend two rates.</strong> λ = √(appearance rate × magnetic rate). For 0.04 and 0.09 the blend is √0.0036 = 0.06 expected events per day. The appearance code can fall back to its broader Zürich class, then the global rate.</li>
+<li><strong>Convert counts to chance.</strong> Under a Poisson event-count approximation, P(zero) = e⁻λ. So P(at least one) = 1 − e⁻λ. For 0.06 this is about 5.82%.</li>
+</ol>
+<h2>Now use the real capture</h2>
+<p>The four reported regions gave a combined rate of <strong>0.150183</strong>. The calculation 1 − exp(−0.150183) ≈ <strong>13.9449%</strong>. This is the feature <code>ar_p_mcintosh</code>. It is one input among 45. The calibrated full-disk answer was still <strong>8.30%</strong>. Never add region probabilities together or call the strongest individual region the predicted source of the next flare.</p>
+<p><strong>Why the distinction matters.</strong> The Poisson calculation assumes a simplified event process. Flares can cluster. The final machine-learning model also sees X-ray trends and activity history. The project fits the region lookup from training years. See <code>fit_region_rates()</code>, <code>RegionRates.region_lambda()</code>, <code>region_table()</code> and <code>region_daily()</code> in <code>heliosentry/features.py</code>.</p>
+</section><section id="p14"><small>CHAPTER 14 OF 30</small><h1>How do we know it works?</h1><p><strong>Start with the opponent.</strong> You cannot say “24.6% better” without naming a score, baseline and time period.</p>
+<table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Prediction rule</th>
+<th>Brier score on the hourly test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Climatology</td>
+<td>Always use the training event frequency, 18.234%.</td>
+<td>0.3306</td>
+</tr>
+<tr>
+<td>Persistence</td>
+<td>Use whether the previous 24 hours had an M+ peak.</td>
+<td>0.2340</td>
+</tr>
+<tr>
+<td>Logistic regression alone</td>
+<td>Use the fitted linear classifier.</td>
+<td>0.1782</td>
+</tr>
+<tr>
+<td>HelioSentry</td>
+<td>Average the two members and calibrate.</td>
+<td><strong>0.1765</strong></td>
+</tr>
+</tbody></table>
+<p><strong>Persistence has two versions.</strong> For a yes/no decision, repeat whether a flare occurred. For probability scoring, the code uses training frequencies conditional on that flag. A quiet previous day maps to 9.25%. A previous day with an M+ peak maps to 58.52%. See <code>train.py → pers_table</code> and <code>evaluate.py → persist_flag</code>.</p>
+<h2>Brier score is a mistake meter</h2>
+<p>Say you predict 80% and a flare occurs. Your error is (0.8 − 1)² = 0.04. If no flare occurs it is (0.8 − 0)² = 0.64. Square the error so mistakes cannot cancel out. Average across N forecasts. <strong>BS = Σ(p − y)² ÷ N</strong>. Zero is perfect.</p>
+<p><strong>Brier skill score</strong> = 1 − BS(model) ÷ BS(reference). Using the unrounded numbers, 1 − 0.1764796 ÷ 0.2340152 = 0.24586, or <strong>24.6% less mean squared probability error</strong>. A score of zero means a tie. Negative means worse.</p>
+<h2>What is the uncertainty?</h2>
+<p>The test has <strong>34,128 hourly issue times</strong>, 1 January 2023 to 22 November 2026. Adjacent windows share 23 hours. The project repeatedly samples 27-day blocks, 1,000 times, to keep nearby observations together. The reported 95% interval for Brier skill versus persistence is <strong>+20.5% to +28.5%</strong>. This is uncertainty in the estimated improvement, not confidence in today’s forecast.</p>
+</section><section id="p15"><small>CHAPTER 15 OF 30</small><h1>Scores that judges often mix up</h1><p><strong>ROC AUC = 0.813.</strong> Pick a window with an event and one without. Our model ranks the first higher about 81.3% of the time, counting a tie as half. A random ranking gives 0.5. This does not mean 81.3% of alerts were correct.</p>
+<h2>Turn probabilities into alerts</h2>
+<table>
+<thead>
+<tr>
+<th>Model decision</th>
+<th>M+ actually occurred</th>
+<th>M+ did not occur</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Alert</td>
+<td>TP 10,966 hits</td>
+<td>FP 5,476 false alarms</td>
+</tr>
+<tr>
+<td>No alert</td>
+<td>FN 5,008 misses</td>
+<td>TN 12,678 correct negatives</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>POD</strong> = TP ÷ (TP + FN) = 68.65%. Of the event windows, how many did we catch?</li>
+<li><strong>POFD</strong> = FP ÷ (FP + TN) = 30.16%. Of the quiet windows, how many triggered alerts?</li>
+<li><strong>FAR</strong> = FP ÷ (TP + FP) = 33.27%. Of all alerts, how many were false? Precision = 1 − FAR.</li>
+<li><strong>TSS</strong> = POD − POFD = 0.385. Persistence got 0.393. The difference interval of about −0.060 to +0.041 crosses zero. No clear binary alert improvement.</li>
+<li><strong>HSS</strong> = (correct − expected by chance) ÷ (total − expected by chance) = 0.384. Expected hits plus correct negatives use the row and column totals.</li>
+<li><strong>PR AUC</strong> here uses average precision, 0.794. It summarizes precision as we catch a larger share of events across cutoffs.</li>
+</ul>
+<h2>Reliability means the number itself makes sense</h2>
+<p>Group similar forecasts. Compare average probability with the fraction of windows in which an event happened. The hourly test’s lowest group had 3,739 forecasts averaging 6.64%. Events happened in 7.14%. In the 10–20% group, predictions averaged 14.29% while outcomes reached 20.15%. Calibration is imperfect.</p>
+<blockquote>
+<p>A ranking can be excellent even if all the probabilities are too high. A low Brier score can coexist with similar yes/no skill because applying a threshold throws away information.</p>
+</blockquote>
+</section><section id="p16"><small>CHAPTER 16 OF 30</small><h1>The NOAA comparison is a different test</h1><p><strong>The hourly test asks whether we beat persistence. The daily comparison asks how we scored alongside an archived official forecast.</strong> These use different samples.</p>
+<table>
+<thead>
+<tr>
+<th>730 matched days in 2023–24</th>
+<th>Brier ↓</th>
+<th>ROC AUC ↑</th>
+<th>TSS ↑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NOAA SWPC</td>
+<td>0.2040</td>
+<td>0.781</td>
+<td>0.322</td>
+</tr>
+<tr>
+<td>HelioSentry at midnight UTC</td>
+<td>0.1799</td>
+<td>0.802</td>
+<td>0.395</td>
+</tr>
+<tr>
+<td>HelioSentry using the earlier 22:00 cutoff</td>
+<td>0.1803</td>
+<td>0.806</td>
+<td>0.390</td>
+</tr>
+</tbody></table>
+<p><strong>Math to say aloud.</strong> One minus 0.1798708 divided by 0.2039562 equals about 11.8% lower squared probability error for this matched sample.</p>
+<h2>What would a skeptical evaluator ask?</h2>
+<ul>
+<li><strong>Was the clock the same?</strong> The main midnight comparison gives our model two extra hours of data. The code also evaluates a 22:00 cutoff. The earlier result is shown above.</li>
+<li><strong>Was the target the same?</strong> The comparison uses NOAA’s archived M_24 field against our observed M-or-stronger label. Do not present the two product definitions as identical. The earlier run is also a shifted prediction window compared with the target day.</li>
+<li><strong>Why 730 days, not 731?</strong> We report matched days retained after alignment and dropping incomplete rows. Do not guess which specific date or reason without checking the archive.</li>
+<li><strong>Does this replace NOAA?</strong> No. This is a retrospective, limited comparison. NOAA provides observations and operational products beyond our task. The live NOAA outlook is a separate dated product.</li>
+<li><strong>What is the next test?</strong> Freeze the model and evaluation plan, log predictions before events, match issue times and label definitions, and evaluate across different phases of solar activity.</li>
+</ul>
+<p><strong>Show the file.</strong> Open <code>artifacts/metrics.json</code> and search <code>noaa_head_to_head</code>, <code>ci95</code>, <code>reliability</code> and <code>models</code>. The comparison code is <code>heliosentry/evaluate.py → noaa_head_to_head()</code>. <a href="http://127.0.0.1:8000/#noaa">Open the project comparison</a>.</p>
+</section><section id="p17"><small>CHAPTER 17 OF 30</small><h1>Website tour · Sun to Earth</h1><p>Open these pages with the preview running. The part after # tells React which page to display. Use the source names relative to <code>web/src/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What to demonstrate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="http://127.0.0.1:8000/#home">Journey</a> · pages/Home.tsx</td>
+<td>Scroll through the solar story. A 3D scene is a teaching illustration. Look for a provider and observation timestamp before calling anything measured.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/#live">Live forecast</a> · pages/Live.jsx</td>
+<td>First read freshness and UTC time. Then read the probability, current flux, recent flares, regions and NOAA outlook. Explain one positive and one negative SHAP driver.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/#explorer">Solar explorer</a> · pages/Explorer.tsx</td>
+<td>Pick a region. Read its number, position, area and magnetic class. Compare the GOES curve to recorded events. Open SDO and check the image time.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/#impact">Earth impact</a> · pages/Impact.jsx</td>
+<td>The globe illustrates geometry. <a href="http://127.0.0.1:8000/#impact/scales">Scales</a> explains the three phenomena. <a href="http://127.0.0.1:8000/#impact/impacts">Impacts</a> explains possible effects. <a href="http://127.0.0.1:8000/#impact/bulletins">Bulletins</a> shows official text. <a href="http://127.0.0.1:8000/#impact/operations">Operations</a> lists things to check.</td>
+</tr>
+</tbody></table>
+<p><strong>Reading a chart.</strong> Left to right is time. Higher means stronger flux. On a logarithmic axis, one whole decade is a factor of ten. A chart spike is a measured change. A recorded peak has its own event report. A probability ring describes the future.</p>
+<p><strong>Images.</strong> SDO is NASA&#39;s Solar Dynamics Observatory. AIA 171, 193 and 304 are ultraviolet channels in ångströms. 10 Å = 1 nm. The colours help us see invisible wavelengths. HMI magnetograms show magnetic polarity. An SDO image need not be from the same minute as GOES. The website requests Helioviewer metadata and image data separately.</p>
+<p><strong>Read a bulletin accurately.</strong> A watch indicates potential conditions, a warning describes expected or imminent conditions and an alert can indicate a threshold reached. Check the product text, issue time, validity, updates and cancellation. The app keeps the six most recent parsed items. Old bulletins are not automatically active.</p>
+</section><section id="p18"><small>CHAPTER 18 OF 30</small><h1>Website tour · evidence and history</h1><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What to demonstrate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="http://127.0.0.1:8000/#replay">Storm replay</a></td>
+<td>Choose a date. Play, pause and scrub. Read peak time and class. A model line calculated later is a retrospective test. The replay explicitly says no issued HelioSentry forecast is archived for these periods.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/#business">Business intelligence</a></td>
+<td>Pick a demo, read the simulation banner, identify a dependency and point to missing evidence. Keep the demonstration separate from live forecasts.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/#skill">Performance</a></td>
+<td>Compare Brier, ranking, alert skill and reliability. Point out the test dates.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/#noaa">NOAA comparison</a></td>
+<td>Show the 730 matched days. Mention differing cutoffs and event definitions.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/#method">How it works</a></td>
+<td>Explain feature creation, two models, calibration and why a decision threshold is separate.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/#research">Research and sources</a></td>
+<td>Show NOAA, NASA, research references, project tests and the bulletin-quality experiment status.</td>
+</tr>
+</tbody></table>
+<h2>Replay periods in artifacts/replay/index.json</h2>
+<p>3–16 May 2024 · 28 September–6 October 2024 · 7–16 November 2025 · 27 January–7 February 2026. Historical recordings can have gaps. Matching a dramatic animation to a date does not prove an impact.</p>
+<h2>The NOAA memory trick</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>R · peak X-rays</th>
+<th>S · protons ≥10 MeV</th>
+<th>G · magnetic activity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>M1</td>
+<td>10 pfu</td>
+<td>Kp 5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>M5</td>
+<td>100 pfu</td>
+<td>Kp 6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>X1</td>
+<td>1,000 pfu</td>
+<td>Kp 7</td>
+</tr>
+<tr>
+<td>4</td>
+<td>X10</td>
+<td>10,000 pfu</td>
+<td>Kp 8 including 9−</td>
+</tr>
+<tr>
+<td>5</td>
+<td>X20</td>
+<td>100,000 pfu</td>
+<td>Kp 9</td>
+</tr>
+</tbody></table>
+<p>These thresholds come from the project&#39;s scale guide. A user clicking a reference level is exploring a definition. The actual observed scale comes from NOAA. The separate day-two G outlook is a forecast.</p>
+</section><section id="p19"><small>CHAPTER 19 OF 30</small><h1>How business intelligence works</h1><p>Think of an umbrella. A rain forecast is the same for a football team and a cinema. A football match outdoors is exposed. A cinema might care about water entering the building. We need the activity, location and dependency before drawing a business conclusion.</p>
+<h2>Follow an organization</h2>
+<ol>
+<li><strong>Profile</strong> records industry, operating regions, services, assets and optional coordinates. The project uses a browser ownership cookie and a separate SQLite store. Use fictional data for presentations.</li>
+<li><strong>Prediction evidence</strong> validates a current snapshot. It checks time window, age, feed status, network origin and matching GOES time. A SHA-256 fingerprint identifies the stored evidence. It does not measure accuracy.</li>
+<li><strong>Physical exposure</strong> computes sunlight at known sites. This says whether a mechanism might be relevant. A coordinate cannot prove a service failure.</li>
+<li><strong>Industry assessment</strong> applies deterministic rules. This means the same inputs under the same rules produce the same reasoning. It distinguishes known dependencies, missing measurements, implications and monitoring.</li>
+<li><strong>Reporting</strong> uses saved findings. Optional local Ollama can select from approved report choices. The configured default model name is qwen3:4b. If unavailable, a deterministic fallback exists. A model name in the source does not prove it ran. The fictional demos use the fallback path.</li>
+</ol>
+<h2>What each tab means</h2>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Overview</td>
+<td>Main finding and forecast context.</td>
+</tr>
+<tr>
+<td>Assessment</td>
+<td>Why a dependency might matter, what to check and where evidence ends.</td>
+</tr>
+<tr>
+<td>Exposure</td>
+<td>Site geometry, timing and its limits.</td>
+</tr>
+<tr>
+<td>Assets</td>
+<td>Equipment and services the organization described.</td>
+</tr>
+<tr>
+<td>Report / Demo report</td>
+<td>Brief summary of findings and monitoring actions.</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Source, issue time, observation and constraints.</td>
+</tr>
+<tr>
+<td>History</td>
+<td>Review saved assessments where supported. Demo cases are read-only.</td>
+</tr>
+</tbody></table>
+<p><strong>Adaption Labs</strong> is an optional offline bulletin-text experiment in <code>tools/bulletin_quality.py</code>. The checked-in <code>bulletinQuality.json</code> says “not run”, six original and six unique items. Do not claim paid training, cleaner X-rays or improved prediction accuracy from it.</p>
+</section><section id="p20"><small>CHAPTER 20 OF 30</small><h1>Why the globe matters</h1><p>Stand outside and look straight up. The point overhead is the <strong>zenith</strong>. The angle between overhead and the Sun is the solar zenith angle Z. A small angle means the Sun is high. At about 90° it is on the horizon.</p>
+<p><strong>Solar elevation = 90° − Z.</strong> For Z = 30°, elevation = 60°, daylight. For Z = 110°, elevation = −20°, night. Within one degree of 90°, the project labels the result near the horizon.</p>
+<h2>If they ask for the actual equation</h2>
+<p>cos Z = sin φ × sin δ + cos φ × cos δ × cos H.</p>
+<p>φ is site latitude, δ is the Sun&#39;s apparent latitude and H is the local hour angle. The code estimates declination and the clock correction from the time of year, adjusts for longitude and uses inverse cosine to recover Z. The dot-product version on the frontend gives solar elevation. Neither picks a time when a flare will occur.</p>
+<p>In <code>business/exposure.py</code>, 24 hours × 60 ÷ 10 + 1 = <strong>145 samples</strong> per complete site, including both ends. The site may be dark now and sunlit later. Even two dark endpoints cannot establish conditions along an entire radio path.</p>
+<h2>Four fictional organizations</h2>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Why the industry cares</th>
+<th>What would verify it?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Emberorbit Relay</td>
+<td>HF radio links, satellite backup and navigation-based clock timing.</td>
+<td>Radio reports, clock receiver data and backup availability.</td>
+</tr>
+<tr>
+<td>Cirrusquill Air</td>
+<td>Flight times, polar radio and satellite navigation.</td>
+<td>Check whether a flight overlaps the window before considering route advisories.</td>
+</tr>
+<tr>
+<td>Halowisp Orbital</td>
+<td>Particles can affect electronics. Upper atmosphere changes can alter low-orbit drag.</td>
+<td>Proton data, orbit data and spacecraft telemetry.</td>
+</tr>
+<tr>
+<td>Copperaurora Grid</td>
+<td>Changing magnetic fields can induce currents in long conductors.</td>
+<td>Geomagnetic reports and local grid measurements.</td>
+</tr>
+</tbody></table>
+<p>The demo code supplies simulated 18% and 32% cases. These cases do not call the live model. An orbital altitude entered in a profile does not establish a radiation dose.</p>
+</section><section id="p21"><small>CHAPTER 21 OF 30</small><h1>Code tour · find the right line</h1><p>Use <strong>Cmd+P</strong> on Mac or <strong>Ctrl+P</strong> on Windows. Paste a path with :line to jump there. Search everywhere with Cmd+Shift+F or Ctrl+Shift+F. Use F12 for a definition and Shift+F12 for references. Numbers below refer to this checkout.</p>
+<table>
+<thead>
+<tr>
+<th>VS Code path</th>
+<th>Search</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>heliosentry/config.py:34</td>
+<td>LIVE_XRAYS</td>
+<td>Live URL constants and thresholds.</td>
+</tr>
+<tr>
+<td>heliosentry/<strong>main</strong>.py:18</td>
+<td>main</td>
+<td>Dispatch commands such as train or serve.</td>
+</tr>
+<tr>
+<td>heliosentry/download.py:73</td>
+<td>download_xrs</td>
+<td>Archive download. Also see download_srs and download_flares.</td>
+</tr>
+<tr>
+<td>heliosentry/xrs.py:38</td>
+<td>load_satellite</td>
+<td>Read NetCDF and reject bad measurements.</td>
+</tr>
+<tr>
+<td>heliosentry/flares.py:28</td>
+<td>load_flares</td>
+<td>Parse peak records and class flags.</td>
+</tr>
+<tr>
+<td>heliosentry/srs.py:33</td>
+<td>parse_text</td>
+<td>Read region codes, positions and counts.</td>
+</tr>
+<tr>
+<td>heliosentry/dataset.py:20</td>
+<td>split_of</td>
+<td>Time split with a gap.</td>
+</tr>
+<tr>
+<td>heliosentry/features.py:21</td>
+<td>hourly_bins</td>
+<td>Minute to hourly aggregation.</td>
+</tr>
+<tr>
+<td>heliosentry/features.py:193</td>
+<td>build_features</td>
+<td>Combine 45 predictors.</td>
+</tr>
+<tr>
+<td>heliosentry/features.py:204</td>
+<td>labels</td>
+<td>Future M+ peak target.</td>
+</tr>
+<tr>
+<td>heliosentry/selection.py:109</td>
+<td>evaluate_oof</td>
+<td>Compare models and alert rules.</td>
+</tr>
+<tr>
+<td>heliosentry/train.py:72</td>
+<td>fit_lgb</td>
+<td>Fit a LightGBM model.</td>
+</tr>
+<tr>
+<td>heliosentry/train.py:156</td>
+<td>fit_all</td>
+<td>Train the selected ensemble members.</td>
+</tr>
+<tr>
+<td>heliosentry/train.py:186</td>
+<td>iso = IsotonicRegression</td>
+<td>Fit calibration. The file also saves models.</td>
+</tr>
+<tr>
+<td>heliosentry/model.py:23</td>
+<td>Forecaster</td>
+<td>Load trained artifacts in <strong>init</strong>.</td>
+</tr>
+<tr>
+<td>heliosentry/model.py:50</td>
+<td>predict</td>
+<td>Calibrate the average from raw().</td>
+</tr>
+<tr>
+<td>heliosentry/live.py:226</td>
+<td>cycle</td>
+<td>Assemble data and run prediction.</td>
+</tr>
+<tr>
+<td>heliosentry/explain.py:113</td>
+<td>local</td>
+<td>Explain the two model scores.</td>
+</tr>
+<tr>
+<td>heliosentry/metrics.py:9</td>
+<td>brier</td>
+<td>Calculate forecast error.</td>
+</tr>
+<tr>
+<td>heliosentry/evaluate.py:53</td>
+<td>noaa_head_to_head</td>
+<td>Matched daily evaluation.</td>
+</tr>
+</tbody></table>
+<p><strong>First demo stop.</strong> Open <code>heliosentry/live.py:255</code>. T is the latest timestamp. X is the row of 45 inputs. p is the calibrated forecast. thr is the decision boundary. The code calls the predictor once for that row. The optional explanation checks it separately.</p>
+<p><strong>Model files are different from Python instructions.</strong> Open <code>artifacts/meta.json</code> for the training dates, feature order and model ID. <code>model.txt</code> holds learned tree splits and leaves. <code>logreg.joblib</code> holds the preprocessing pipeline and weights. <code>calibrator.joblib</code> stores the probability mapping. <code>region_rates.json</code> stores the region lookup. Joblib files are binary. Show the loading code instead of opening them as text.</p>
+</section><section id="p22"><small>CHAPTER 22 OF 30</small><h1>Code tour · the web application</h1><table>
+<thead>
+<tr>
+<th>VS Code path</th>
+<th>Search</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>heliosentry/feeds.py:32</td>
+<td>download</td>
+<td>requests.get sends the network request.</td>
+</tr>
+<tr>
+<td>heliosentry/live.py:43</td>
+<td>parse_xrays</td>
+<td>Check and pivot GOES JSON.</td>
+</tr>
+<tr>
+<td>heliosentry/live.py:170</td>
+<td>refresh_context</td>
+<td>Fill history beyond seven days.</td>
+</tr>
+<tr>
+<td>heliosentry/live.py:257</td>
+<td>self.fc.predict</td>
+<td>The live forecast call.</td>
+</tr>
+<tr>
+<td>heliosentry/api.py:122</td>
+<td>now</td>
+<td>Serve the current snapshot.</td>
+</tr>
+<tr>
+<td>heliosentry/observations.py:47</td>
+<td>parse_alerts</td>
+<td>Parse NOAA bulletins.</td>
+</tr>
+<tr>
+<td>heliosentry/observations.py:30</td>
+<td>parse_scales</td>
+<td>Read observed R/S/G separately from outlook.</td>
+</tr>
+<tr>
+<td>web/src/App.jsx:48</td>
+<td>const health=</td>
+<td>Poll health and forecast.</td>
+</tr>
+<tr>
+<td>web/src/api.js:3</td>
+<td>function getJSON</td>
+<td>Use browser fetch.</td>
+</tr>
+<tr>
+<td>web/src/pages/Live.jsx:24</td>
+<td>/api/alerts</td>
+<td>Show official bulletins.</td>
+</tr>
+<tr>
+<td>web/src/business/client.js:4</td>
+<td>const root</td>
+<td>Private organization API client.</td>
+</tr>
+<tr>
+<td>heliosentry/business/api.py:144</td>
+<td>generate_assessment</td>
+<td>Assessment endpoint.</td>
+</tr>
+<tr>
+<td>heliosentry/business/evidence.py:80</td>
+<td>check_current</td>
+<td>Reject stale or expired snapshots.</td>
+</tr>
+<tr>
+<td>heliosentry/business/exposure.py:16</td>
+<td>solar_zenith</td>
+<td>Calculate the Sun&#39;s position.</td>
+</tr>
+<tr>
+<td>heliosentry/business/rules.py:15</td>
+<td>assess_industry</td>
+<td>Choose radio or infrastructure analyzer.</td>
+</tr>
+<tr>
+<td>heliosentry/business/reports.py:248</td>
+<td>generate</td>
+<td>Build from a saved assessment.</td>
+</tr>
+<tr>
+<td>heliosentry/business/report_llm.py:129</td>
+<td>compose</td>
+<td>Optional local language model selection.</td>
+</tr>
+<tr>
+<td>heliosentry/business/demos.py:18</td>
+<td>EXAMPLES =</td>
+<td>Fictional organizations.</td>
+</tr>
+<tr>
+<td>tools/bulletin_quality.py:17</td>
+<td>prepare</td>
+<td>Offline text experiment.</td>
+</tr>
+<tr>
+<td>tools/test_bulletin_quality.py:2</td>
+<td>import unittest</td>
+<td>Tests for the offline experiment.</td>
+</tr>
+</tbody></table>
+<p><strong>Root map.</strong> <code>heliosentry/</code> is the Python package. <code>web/</code> holds the React app. <code>tests/</code> holds project tests. <code>tools/</code> holds the separate bulletin experiment and its tests. <code>checkpoints/</code> contains saved project states. <code>artifacts/</code> holds model outputs, metrics, replays and context. <code>data/</code> is for downloaded, processed and runtime data. <code>Dockerfile</code> and <code>docker-compose.yml</code> describe packaging and service startup.</p>
+<p><strong>How it stays available.</strong> Uvicorn runs FastAPI. APScheduler schedules cycles. A lock protects shared state. Feed caching lets a delayed service retain its last value with status. The backend can keep the previous snapshot after a failed cycle. Before any snapshot, /api/now returns HTTP 503. Missing inputs never mean zero probability. A fresh private assessment rejects stale or expired forecasts, including an X-ray issue age above 15 minutes.</p>
+</section><section id="p23"><small>CHAPTER 23 OF 30</small><h1>What the API actually returns</h1><p>Tap a link when the local website is running. These public reads do not train or change the model.</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>What the response means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="http://127.0.0.1:8000/api/health">GET /api/health</a></td>
+<td>Is a snapshot available, how fresh is it and which model is serving it?</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/now">GET /api/now</a></td>
+<td>Forecast, inference trace, SHAP, flux, region list, sources and timing.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/model">GET /api/model</a></td>
+<td>Model metadata, feature order, first tree structure and calibration points.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/flux?hours=24">GET /api/flux?hours=24</a></td>
+<td>X-ray chart data, with a requested lookback.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/history">GET /api/history</a></td>
+<td>Forecast history. This is separate from training data.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/skill">GET /api/skill</a> · <a href="http://127.0.0.1:8000/api/compare">compare</a></td>
+<td>Historical evaluation and comparison information.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/importance">GET /api/importance</a></td>
+<td>Global feature importance. Local attributions live in /api/now.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/selection">GET /api/selection</a> · <a href="http://127.0.0.1:8000/api/skewcheck">skewcheck</a></td>
+<td>Model selection and agreement between live and archived input summaries.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/scales">GET /api/scales</a> · <a href="http://127.0.0.1:8000/api/alerts">alerts</a></td>
+<td>NOAA scale context and timestamped bulletins.</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/api/replay">GET /api/replay</a> · <a href="http://127.0.0.1:8000/api/replay/may-2024">May</a></td>
+<td>Replay index and one historical period.</td>
+</tr>
+</tbody></table>
+<p><strong>Other paths.</strong> /api/sdo and /api/sdo/image/{image_id} support imagery. The private API starts at /api/business/v1/organizations. Profile, assessment and report requests require the right browser context. Live history uses data/live.sqlite. Profiles use data/business.sqlite.</p>
+<p><strong>What does validated mean?</strong> The code checks types, times, ranges and provenance. A stored skew test compared 8,170 overlapping minutes in November 2026. The median live-to-archive flux ratio was about 0.999. That is a limited consistency check, never “99.9% model accuracy.”</p>
+<p><strong>Timestamps.</strong> issued tracks the newest GOES observation used, generated is when our backend calculated the snapshot, fetched_at is download time, valid_until closes the 24-hour event window and expires_at is a feed freshness limit. UTC plus 5 hours 30 minutes gives Indian Standard Time.</p>
+</section><section id="p24"><small>CHAPTER 24 OF 30</small><h1>Short forms · space and instruments</h1><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Say it simply</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NOAA</td>
+<td>National Oceanic and Atmospheric Administration. US agency behind the main feeds.</td>
+</tr>
+<tr>
+<td>SWPC / NCEI</td>
+<td>Space Weather Prediction Center publishes operational products. National Centers for Environmental Information stores archives.</td>
+</tr>
+<tr>
+<td>USAF / NWS</td>
+<td>United States Air Force / National Weather Service. Look for the issuer on joint reports.</td>
+</tr>
+<tr>
+<td>GOES</td>
+<td>Geostationary Operational Environmental Satellite. A series of observing satellites.</td>
+</tr>
+<tr>
+<td>XRS / XRSA / XRSB</td>
+<td>X-Ray Sensor. A is the shorter wavelength channel. B is the longer channel used for classification.</td>
+</tr>
+<tr>
+<td>NASA / SDO</td>
+<td>National Aeronautics and Space Administration / Solar Dynamics Observatory.</td>
+</tr>
+<tr>
+<td>AIA / HMI</td>
+<td>Atmospheric Imaging Assembly / Helioseismic and Magnetic Imager. Ultraviolet images vs magnetic maps.</td>
+</tr>
+<tr>
+<td>EUV / UV</td>
+<td>Extreme ultraviolet / ultraviolet. Light our eyes cannot see.</td>
+</tr>
+<tr>
+<td>AR / SRS</td>
+<td>Active region / Solar Region Summary. AR 13664 is an identifier.</td>
+</tr>
+<tr>
+<td>N18W90</td>
+<td>18 degrees north and 90 degrees west on the solar disk, near the limb or apparent edge.</td>
+</tr>
+<tr>
+<td>CME / SEP</td>
+<td>Coronal mass ejection / solar energetic particle. Plasma eruption vs fast particles.</td>
+</tr>
+<tr>
+<td>R / S / G</td>
+<td>Radio blackouts / solar radiation storms / geomagnetic storms.</td>
+</tr>
+<tr>
+<td>Kp / GIC</td>
+<td>Planetary K index of magnetic disturbance / geomagnetically induced current.</td>
+</tr>
+<tr>
+<td>HF / GNSS / GPS</td>
+<td>High frequency / Global Navigation Satellite System / Global Positioning System. GPS is one GNSS.</td>
+</tr>
+<tr>
+<td>LEO / MEO / GEO</td>
+<td>Low Earth orbit / medium Earth orbit / geostationary Earth orbit.</td>
+</tr>
+<tr>
+<td>W/m² · nm · Å</td>
+<td>Watts per square metre · nanometre · ångström. One nm is a billionth of a metre.</td>
+</tr>
+<tr>
+<td>MeV / pfu</td>
+<td>Million electron volts, a particle energy / proton flux unit, a particle arrival rate per area and solid angle.</td>
+</tr>
+<tr>
+<td>UTC / Z / IST</td>
+<td>Coordinated Universal Time / Zulu, or UTC / India Standard Time.</td>
+</tr>
+<tr>
+<td>CCMC / SHARP</td>
+<td>Community Coordinated Modeling Center / Space-weather HMI Active Region Patches. Research context, not current model inputs.</td>
+</tr>
+</tbody></table>
+</section><section id="p25"><small>CHAPTER 25 OF 30</small><h1>Short forms · models and software</h1><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning and job</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI / ML / LLM</td>
+<td>Artificial intelligence / machine learning / large language model. Only the optional report layer uses a language model.</td>
+</tr>
+<tr>
+<td>LightGBM / LR</td>
+<td>Light Gradient Boosting Machine / logistic regression. Two members of the forecast ensemble.</td>
+</tr>
+<tr>
+<td>SHAP</td>
+<td>SHapley Additive exPlanations. Divide a model score into feature contributions.</td>
+</tr>
+<tr>
+<td>OOF / CV</td>
+<td>Out of fold / cross-validation. Test choices on examples excluded from a particular fit.</td>
+</tr>
+<tr>
+<td>BS / BSS / CI</td>
+<td>Brier score / Brier skill score / confidence interval. Error, relative improvement, uncertainty.</td>
+</tr>
+<tr>
+<td>ROC / AUC / PR</td>
+<td>Receiver operating characteristic / area under the curve / precision and recall.</td>
+</tr>
+<tr>
+<td>TSS / HSS</td>
+<td>True Skill Statistic / Heidke Skill Score. Binary decision metrics.</td>
+</tr>
+<tr>
+<td>TP / TN / FP / FN</td>
+<td>True positive / true negative / false positive / false negative. Hit, correct quiet, false alarm, miss.</td>
+</tr>
+<tr>
+<td>POD / POFD / FAR</td>
+<td>Probability of detection / probability of false detection / false alarm ratio. Check denominators.</td>
+</tr>
+<tr>
+<td>API / URL</td>
+<td>Application programming interface / uniform resource locator. Request rules and address.</td>
+</tr>
+<tr>
+<td>HTTP / HTTPS</td>
+<td>Hypertext Transfer Protocol / the secure version. GET reads, POST submits, PUT updates.</td>
+</tr>
+<tr>
+<td>JSON / CSV</td>
+<td>JavaScript Object Notation / comma-separated values. Text-based exchange formats.</td>
+</tr>
+<tr>
+<td>NetCDF / SQL</td>
+<td>Network Common Data Form / Structured Query Language. Scientific arrays and database queries.</td>
+</tr>
+<tr>
+<td>UI / JSX / TSX</td>
+<td>User interface / JavaScript syntax extension / TypeScript with JSX. React components describe the screen.</td>
+</tr>
+<tr>
+<td>HTML / CSS / JS</td>
+<td>HyperText Markup Language / Cascading Style Sheets / JavaScript. Structure, appearance, interactions.</td>
+</tr>
+<tr>
+<td>WebGL / 3D</td>
+<td>Web Graphics Library / three-dimensional. Three.js draws interactive scenes.</td>
+</tr>
+<tr>
+<td>ASGI / CLI</td>
+<td>Asynchronous Server Gateway Interface / command-line interface. Python web server interface and terminal commands.</td>
+</tr>
+<tr>
+<td>ID / UUID / SHA</td>
+<td>Identifier / universally unique identifier / Secure Hash Algorithm. Identifying records and fingerprinting evidence.</td>
+</tr>
+<tr>
+<td>SW-2 / M+ / 24 h</td>
+<td>Software problem code / M-class or stronger / forecast horizon. “Helio” suggests Sun and “sentry” suggests lookout.</td>
+</tr>
+</tbody></table>
+</section><section id="p26"><small>CHAPTER 26 OF 30</small><h1>Quick viva · try before reading</h1><p>Ask a teammate to read just the left column. Say the answer in your own words and give one concrete example.</p>
+<table>
+<thead>
+<tr>
+<th>Judge asks</th>
+<th>A defensible answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What did you build beyond NOAA?</td>
+<td>An independent probability model, an explanation of its inputs, historical testing and organization-specific checks. NOAA supplies the observations.</td>
+</tr>
+<tr>
+<td>Where is the AI?</td>
+<td>train.py learns the models. model.py loads them. LiveEngine.cycle() passes the latest feature row to Forecaster.predict().</td>
+</tr>
+<tr>
+<td>Is NASA training your model?</td>
+<td>NASA imagery helps people see the Sun. Our deployed model learns from structured GOES and region records.</td>
+</tr>
+<tr>
+<td>Does it scrape web pages?</td>
+<td>The live backend requests NOAA JSON and text via HTTPS. The archive downloader also reads file listings to find the latest science files.</td>
+</tr>
+<tr>
+<td>Why not a neural network?</td>
+<td>Our problem uses structured features. Trees and logistic regression offer fast inference and feature attribution. We have no proof that every neural network would be worse.</td>
+</tr>
+<tr>
+<td>Is the model learning every minute?</td>
+<td>No. It reruns saved parameters with updated observations. Training is a separate offline workflow.</td>
+</tr>
+<tr>
+<td>Why 45 inputs?</td>
+<td>We combined 17 X-ray, 11 flare-history and 17 region features. We have not proved 45 is the universal optimum.</td>
+</tr>
+<tr>
+<td>Why did the number stay the same?</td>
+<td>Check timestamps and stale flags. If the data changed, several raw scores can still fall on the same calibration plateau.</td>
+</tr>
+<tr>
+<td>Can you predict which sunspot will erupt?</td>
+<td>The final target covers a whole-Sun event window. Region indicators help prioritize inspection.</td>
+</tr>
+<tr>
+<td>What is your accuracy?</td>
+<td>The hourly test gave Brier 0.1765 and ROC AUC 0.813. These measure error and ranking. Accuracy would require a cutoff.</td>
+</tr>
+<tr>
+<td>What would you improve first?</td>
+<td>Run a prospective comparison with matched issue times and labels, and focus on missed events and false alarms.</td>
+</tr>
+<tr>
+<td>What if a flare never happens after an 80% forecast?</td>
+<td>An 80% forecast allows a 20% chance of no event. Evaluate many comparable predictions.</td>
+</tr>
+<tr>
+<td>How do you know a flight is unsafe?</td>
+<td>We do not determine flight safety. We identify what evidence should be checked against official advisories and operator procedures.</td>
+</tr>
+</tbody></table>
+</section><section id="p27"><small>CHAPTER 27 OF 30</small><h1>Your final rehearsal</h1><h2>45-second explanation</h2>
+<p>“Imagine a flight crossing the ocean. A solar flare can interfere with long-range radio on the sunlit side of Earth. Our first question is how likely a strong flare is in the next day. We fetch satellite readings and solar reports from NOAA. We turn those into 45 clues, combine two trained models and check their probability against historical outcomes. In a retrospective test, our squared probability error was about 25% lower than a baseline that uses the previous day&#39;s activity. Our yes-or-no alert skill was similar. We then help the operator check the route and the evidence before drawing conclusions about service.”</p>
+<h2>Five minutes on stage</h2>
+<ol>
+<li><strong>0–45 seconds.</strong> Start with the flight. Identify what we predict and what we cannot predict.</li>
+<li><strong>45–105 seconds.</strong> Open Live forecast. Read the timestamp, observed class and probability. If stale, say so. Use the saved example instead of promising a fresh result.</li>
+<li><strong>105–165 seconds.</strong> Show /api/now and the two member estimates. Explain the mean and calibration. Point to one SHAP contribution.</li>
+<li><strong>165–225 seconds.</strong> Show Performance. Explain persistence and 24.6%. Admit the TSS tie. Mention NOAA only if you can explain its separate test.</li>
+<li><strong>225–285 seconds.</strong> Open the telecom simulation. Identify the 18% as fictional. Explain that a radio path can cross daylight even when both sites are dark.</li>
+<li><strong>285–300 seconds.</strong> Close with “We forecast a solar event and show what an operator can verify next.”</li>
+</ol>
+<h2>What was checked</h2>
+<p>The guide uses the repository, README, PROJECT_MEMORY, the saved metrics, model metadata and API responses captured from the running app. The hourly and daily results are project-reported retrospective evaluations. We checked their arithmetic, not a fresh retraining or a new prospective test. Some archive files are absent locally. The project’s input checks cannot guarantee that a source is error-free.</p>
+<p><strong>One last test.</strong> Close the guide. Say these five words in order and explain one sentence for each. <strong>Measure. Summarize. Predict. Calibrate. Verify.</strong></p>
+</section><section id="p28"><small>CHAPTER 28 OF 30</small><h1>17 X-ray clues</h1><p>Captured 13 Dec 2026 at 02:17 UTC. These are the actual input values from /api/now, rounded for reading.</p>
+<table>
+<thead>
+<tr>
+<th>Input in model order</th>
+<th>Value</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>xr_now</td>
+<td>-6.31706</td>
+<td>Latest log flux</td>
+</tr>
+<tr>
+<td>xr_max_1h</td>
+<td>-6.31706</td>
+<td>Last hour’s peak</td>
+</tr>
+<tr>
+<td>xr_max_3h</td>
+<td>-6.30325</td>
+<td>Peak across three hours</td>
+</tr>
+<tr>
+<td>xr_max_6h</td>
+<td>-5.46753</td>
+<td>Peak across six hours</td>
+</tr>
+<tr>
+<td>xr_max_24h</td>
+<td>-5.46753</td>
+<td>Peak across one day</td>
+</tr>
+<tr>
+<td>xr_max_72h</td>
+<td>-5.013</td>
+<td>Peak across three days</td>
+</tr>
+<tr>
+<td>xr_mean_24h</td>
+<td>-6.30573</td>
+<td>Mean of hourly log means</td>
+</tr>
+<tr>
+<td>xr_bg_24h</td>
+<td>-6.40617</td>
+<td>10th percentile of hourly means</td>
+</tr>
+<tr>
+<td>xr_bg_72h</td>
+<td>-6.38997</td>
+<td>Three-day 10th percentile</td>
+</tr>
+<tr>
+<td>xr_excess</td>
+<td>0.08911</td>
+<td>Latest minus one-day background</td>
+</tr>
+<tr>
+<td>xr_trend_1h</td>
+<td>-0.01333</td>
+<td>Current hourly mean minus one hour ago</td>
+</tr>
+<tr>
+<td>xr_trend_6h</td>
+<td>0.04335</td>
+<td>Difference from six hours ago</td>
+</tr>
+<tr>
+<td>xr_trend_24h</td>
+<td>-0.67508</td>
+<td>Difference from 24 hours ago</td>
+</tr>
+<tr>
+<td>xr_std_6h</td>
+<td>0.0748</td>
+<td>Sample standard deviation of six hourly means</td>
+</tr>
+<tr>
+<td>xr_hours_c_24h</td>
+<td>4</td>
+<td>Hours reaching at least C1</td>
+</tr>
+<tr>
+<td>xr_hours_m_72h</td>
+<td>0</td>
+<td>Hours reaching at least M1</td>
+</tr>
+<tr>
+<td>xr_valid_24h</td>
+<td>1</td>
+<td>Valid minutes ÷ 1,440</td>
+</tr>
+</tbody></table>
+<p>Flux features mainly use log base 10 of the long-band flux. A negative log is normal. Excess of 0.0891 means about 10^0.0891 = 1.23 times the one-day background. Coverage of 1 means all 1,440 expected minute slots were present.</p>
+</section><section id="p29"><small>CHAPTER 29 OF 30</small><h1>11 flare-history clues</h1><p>Captured 13 Dec 2026 at 02:17 UTC. These are the actual input values from /api/now, rounded for reading.</p>
+<table>
+<thead>
+<tr>
+<th>Input in model order</th>
+<th>Value</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>fl_nc_24h</td>
+<td>1</td>
+<td>C+ peaks in one day</td>
+</tr>
+<tr>
+<td>fl_nc_72h</td>
+<td>9</td>
+<td>C+ peaks in three days</td>
+</tr>
+<tr>
+<td>fl_hours_since_c</td>
+<td>5.13333</td>
+<td>Hours since C+, capped at 240</td>
+</tr>
+<tr>
+<td>fl_nm_24h</td>
+<td>0</td>
+<td>M+ peaks in one day</td>
+</tr>
+<tr>
+<td>fl_nm_72h</td>
+<td>0</td>
+<td>M+ peaks in three days</td>
+</tr>
+<tr>
+<td>fl_nm_27d</td>
+<td>6</td>
+<td>M+ peaks in 27 days</td>
+</tr>
+<tr>
+<td>fl_nm_81d</td>
+<td>23</td>
+<td>M+ peaks in 81 days</td>
+</tr>
+<tr>
+<td>fl_hours_since_m</td>
+<td>236.95</td>
+<td>Hours since M+, capped at 2,000</td>
+</tr>
+<tr>
+<td>fl_nx_72h</td>
+<td>0</td>
+<td>X peaks in three days</td>
+</tr>
+<tr>
+<td>fl_nx_27d</td>
+<td>0</td>
+<td>X peaks in 27 days</td>
+</tr>
+<tr>
+<td>fl_hours_since_x</td>
+<td>3869.6</td>
+<td>Hours since X, capped at 8,000</td>
+</tr>
+</tbody></table>
+<p>Counts use event peaks. A large X flare counts toward X, M+ and C+. Time since an event has a ceiling so a missing old event does not create infinity. Here zero M+ events in the last day puts the persistence probability at 9.25%.</p>
+</section><section id="p30"><small>CHAPTER 30 OF 30</small><h1>17 active-region clues</h1><p>Captured 13 Dec 2026 at 02:17 UTC. These are the actual input values from /api/now, rounded for reading.</p>
+<table>
+<thead>
+<tr>
+<th>Input in model order</th>
+<th>Value</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ar_n</td>
+<td>4</td>
+<td>Number of spotted regions</td>
+</tr>
+<tr>
+<td>ar_area_total</td>
+<td>360</td>
+<td>Total reported area</td>
+</tr>
+<tr>
+<td>ar_area_max</td>
+<td>200</td>
+<td>Largest single area</td>
+</tr>
+<tr>
+<td>ar_spots</td>
+<td>13</td>
+<td>Total number of spots</td>
+</tr>
+<tr>
+<td>ar_extent_max</td>
+<td>7</td>
+<td>Greatest longitude extent</td>
+</tr>
+<tr>
+<td>ar_n_bg</td>
+<td>0</td>
+<td>Regions with magnetic score ≥3</td>
+</tr>
+<tr>
+<td>ar_n_delta</td>
+<td>0</td>
+<td>Regions with delta magnetic structure</td>
+</tr>
+<tr>
+<td>ar_mag_max</td>
+<td>2</td>
+<td>Maximum magnetic complexity score</td>
+</tr>
+<tr>
+<td>ar_zur_max</td>
+<td>3</td>
+<td>Highest encoded Zürich group class</td>
+</tr>
+<tr>
+<td>ar_pen_max</td>
+<td>3</td>
+<td>Highest encoded penumbra class</td>
+</tr>
+<tr>
+<td>ar_comp_max</td>
+<td>1</td>
+<td>Highest encoded compactness</td>
+</tr>
+<tr>
+<td>ar_lam_sum</td>
+<td>0.15018</td>
+<td>Sum of region rates</td>
+</tr>
+<tr>
+<td>ar_lam_max</td>
+<td>0.04999</td>
+<td>Highest single region rate</td>
+</tr>
+<tr>
+<td>ar_p_mcintosh</td>
+<td>0.13945</td>
+<td>One minus exp of negative rate sum</td>
+</tr>
+<tr>
+<td>ar_area_27d</td>
+<td>292.59259</td>
+<td>Mean total area over 27 report rows</td>
+</tr>
+<tr>
+<td>ar_lam_27d</td>
+<td>0.17248</td>
+<td>Mean total rate over 27 report rows</td>
+</tr>
+<tr>
+<td>ar_age_h</td>
+<td>1.78333</td>
+<td>Hours since the report became available</td>
+</tr>
+</tbody></table>
+<p>The last region summary was 1.7833 hours old, or 107 minutes. Age is measured from report availability. Magnetic class scores are numerical encodings. They are not probabilities.</p>
+</section></main>
+<script>
+let pages=[...document.querySelectorAll('section')],links=[...document.querySelectorAll('nav a')],q=document.querySelector('#q');
+function search(){let term=q.value.trim().toLowerCase();pages.forEach((s,i)=>{links[i].hidden=s.hidden=!s.textContent.toLowerCase().includes(term);links[i].style.display=s.hidden?'none':'block'});window.scrollTo(0,0)}
+q.oninput=search;document.querySelector('#reset').onclick=()=>{q.value='';search()}
+const lab=document.createElement('div');lab.className='lab';lab.innerHTML='<h2>Try the fitted calibration curve</h2><p>Move the two member estimates. This exercise uses the saved model’s actual calibration points. Moving a slider does not run the models or change the website.</p><label>LightGBM <span></span><input type="range" min="0" max="100" step="any"></label><label>Logistic regression <span></span><input type="range" min="0" max="100" step="any"></label><output></output><button>Restore the captured example</button>';pages.find(p=>p.id==='p4').append(lab)
+let pts=[[0.00032135737420981025,0.001],[0.0011649640592425257,0.001],[0.001165114337937147,0.002652519893899204],[0.0012067509899171419,0.002652519893899204],[0.0012068754790157989,0.002802283341982356],[0.00309804237540893,0.002802283341982356],[0.003098319990043032,0.0028328611898017],[0.003217421957498301,0.0028328611898017],[0.003217431294244905,0.004248744689069139],[0.005692884533219641,0.004248744689069139],[0.005693802652724489,0.005924170616113744],[0.006268843089693785,0.005924170616113744],[0.0062691225000014675,0.007936507936507936],[0.008815495993046409,0.007936507936507936],[0.00881553623246911,0.008287292817679558],[0.009211355441288118,0.008287292817679558],[0.0092136715323119,0.009174311926605505],[0.009527492529938182,0.009174311926605505],[0.00952909596497613,0.012605042016806723],[0.011324942340748437,0.012605042016806723],[0.011325768745218331,0.012957317073170731],[0.013222488569556722,0.012957317073170731],[0.013224948895995636,0.022096660276460497],[0.03506197770780604,0.022096660276460497],[0.03506244875681108,0.025243954179041152],[0.04666773684058677,0.025243954179041152],[0.04666856228235422,0.03251445086705202],[0.05039369304740969,0.03251445086705202],[0.05040207006324725,0.039896373056994824],[0.05625511147300126,0.039896373056994824],[0.05626771028581984,0.040694519804666304],[0.06235073398502022,0.040694519804666304],[0.06235269264277572,0.045454545454545456],[0.06243184073064484,0.045454545454545456],[0.062433891610810505,0.055129434324065196],[0.07052994078124397,0.055129434324065196],[0.07053338974998263,0.06624355414518049],[0.08142065893294625,0.06624355414518049],[0.08142556566328449,0.06746031746031746],[0.0825449013507743,0.06746031746031746],[0.08255413790785116,0.07993384785005513],[0.09123705378281131,0.07993384785005513],[0.09123806173034554,0.08298983237153065],[0.13495757181504062,0.08298983237153065],[0.1349662287700792,0.10240963855421686],[0.13623423545178717,0.10240963855421686],[0.1362356483254083,0.1080375782881002],[0.15057188477404504,0.1080375782881002],[0.15058008354620234,0.11688311688311688],[0.1530429759038038,0.11688311688311688],[0.1530545031171781,0.1299498047964306],[0.16730271748735395,0.1299498047964306],[0.167305266391633,0.13333333333333333],[0.17890049753664453,0.13333333333333333],[0.1789015766639394,0.16038433111603842],[0.19209159675892587,0.16038433111603842],[0.19209174956940078,0.16607773851590105],[0.19773846191239453,0.16607773851590105],[0.197757651238574,0.1712707182320442],[0.1996443908703767,0.1712707182320442],[0.19965204505054246,0.17699115044247787],[0.2141393225361682,0.17699115044247787],[0.21419733959215242,0.17857142857142858],[0.21451574969526999,0.17857142857142858],[0.21451850289241575,0.2],[0.21456611790832333,0.2],[0.21457567052836946,0.2016706443914081],[0.22387663450282388,0.2016706443914081],[0.22388154428744578,0.21378340365682139],[0.2321898019452665,0.21378340365682139],[0.2321983660486004,0.22753503709810388],[0.24704931490106918,0.22753503709810388],[0.24709743156983213,0.23809523809523808],[0.24776171953163517,0.23809523809523808],[0.2477703132848152,0.26774691358024694],[0.2643407332250065,0.26774691358024694],[0.2643942205111586,0.27709190672153633],[0.27446807339575313,0.27709190672153633],[0.2744695108082955,0.2813141683778234],[0.28064068177582324,0.2813141683778234],[0.28064715923772443,0.2879120879120879],[0.2943550052923869,0.2879120879120879],[0.2943698800741731,0.2903225806451613],[0.29556685768693497,0.2903225806451613],[0.2955959084759363,0.2916666666666667],[0.2959584228721305,0.2916666666666667],[0.2959682400687166,0.30678466076696165],[0.3003080959391122,0.30678466076696165],[0.30032712969008446,0.3090763694522191],[0.33965233044563986,0.3090763694522191],[0.339694485104777,0.3333333333333333],[0.33974897567570134,0.3333333333333333],[0.3397687436369071,0.33945945945945943],[0.3705615488816022,0.33945945945945943],[0.37056421099462533,0.3589329021827001],[0.3912143422850827,0.3589329021827001],[0.39122588561308835,0.3672945205479452],[0.41189883855027576,0.3672945205479452],[0.41190049752757196,0.38235294117647056],[0.4124040666354893,0.38235294117647056],[0.41240605705608646,0.3968253968253968],[0.413706358990715,0.3968253968253968],[0.4137093997706049,0.4],[0.41391717481076384,0.4],[0.41391833956427526,0.40625],[0.4150629380749195,0.40625],[0.41510042159867344,0.40672187043351193],[0.45543517550472246,0.40672187043351193],[0.45544013903960834,0.40783744557329465],[0.47005369299604566,0.40783744557329465],[0.4700799744248728,0.4403341288782816],[0.4878620356191621,0.4403341288782816],[0.48787490561527064,0.45625],[0.4911301452516774,0.45625],[0.4911309013004884,0.4785276073619632],[0.4947401661506633,0.4785276073619632],[0.4947592928943282,0.4999999999999998],[0.5133707951954354,0.4999999999999998],[0.5133738500645095,0.5],[0.514394024230396,0.5],[0.5144050178583153,0.5233644859813082],[0.5242700124989772,0.5233644859813082],[0.5242705399162391,0.5256410256410255],[0.5354416517160823,0.5256410256410255],[0.5354752530724115,0.5355871886120994],[0.5629680308895826,0.5355871886120994],[0.5629811597274593,0.5557768924302788],[0.5885037966946899,0.5557768924302788],[0.588505627231412,0.5585585585585585],[0.5916354610473206,0.5585585585585585],[0.5916747311460495,0.5658536585365853],[0.6138928882479637,0.5658536585365853],[0.6139048050424682,0.578125],[0.6314364430398234,0.578125],[0.6314493762974502,0.5882352941176471],[0.6334412979069625,0.5882352941176471],[0.6334562921493148,0.6124031007751938],[0.6370450618585846,0.6124031007751938],[0.637045230455142,0.618705035971223],[0.6411377922928736,0.618705035971223],[0.6411399373055371,0.6208076659822039],[0.6902524547281483,0.6208076659822039],[0.6903050093086025,0.6522346368715083],[0.7207924471924557,0.6522346368715083],[0.720813166688497,0.6523809523809524],[0.7387883552081592,0.6523809523809524],[0.7387947451151122,0.6681818181818182],[0.7495598598179535,0.6681818181818182],[0.749574331737731,0.6861538461538461],[0.7673977473162565,0.6861538461538461],[0.7673999848814828,0.691358024691358],[0.7717688024271692,0.691358024691358],[0.7718410230254067,0.7090909090909091],[0.7749852626569385,0.7090909090909091],[0.7750201914823511,0.7241379310344828],[0.7814552193274682,0.7241379310344828],[0.7814839297368309,0.7592592592592592],[0.7915727328345028,0.7592592592592592],[0.7916700896444728,0.792022792022792],[0.8128088953727783,0.792022792022792],[0.8128570608218363,0.8040201005025126],[0.8232127453454327,0.8040201005025126],[0.8233464692701774,0.8260869565217391],[0.8301043263289344,0.8260869565217391],[0.8301112169122786,0.8313253012048193],[0.8451015682920275,0.8313253012048193],[0.8451236232631483,0.8644859813084113],[0.858457222764424,0.8644859813084113],[0.8585056797926309,0.8660714285714286],[0.8652222873749418,0.8660714285714286],[0.8652989524550182,0.8823529411764706],[0.8665790962866489,0.8823529411764706],[0.8665905906613594,0.8854961832061069],[0.8753687856487914,0.8854961832061069],[0.8754668162212229,0.9066852367688022],[0.924111965073412,0.9066852367688022],[0.924124367676152,0.907563025210084],[0.932545024767461,0.907563025210084],[0.932577880362506,0.9302325581395349],[0.938688165547384,0.9302325581395349],[0.9387659722067909,0.9473684210526315],[0.9453955145135069,0.9473684210526315],[0.9454494922698382,0.9746835443037974],[0.9706883942814931,0.9746835443037974],[0.9706906087131004,0.999],[0.9936705237209191,0.999]],sliders=[...lab.querySelectorAll('input')],format=x=>(100*x).toFixed(3)+'%';
+function g(x){for(let i=0;i<pts.length;i++){let [u,v]=pts[i];if(x<=u){if(!i)return v;let [a,b]=pts[i-1];return b+(x-a)*(v-b)/(u-a)}}return pts.at(-1)[1]}
+function update(){let vals=sliders.map(s=>s.value/100);lab.querySelectorAll('span').forEach((v,i)=>v.textContent=format(vals[i]));let x=(vals[0]+vals[1])/2;lab.querySelector('output').innerText='Average '+format(x)+' → Calibrated '+format(g(x))+' → '+(g(x)>=0.1828125?'Alert':'No alert')+' at the captured cutoff of 18.28125%'}
+function restore(){sliders[0].value=12.250332410525225;sliders[1].value=12.714589459575018;update()}
+sliders.forEach(s=>s.oninput=update);lab.querySelector('button').onclick=restore;restore()
+let quiz=pages.find(p=>p.querySelector('h1').textContent.startsWith('Quick viva'));let rows=[...quiz.querySelectorAll('tbody tr')];quiz.querySelector('table').remove();quiz.querySelector('p').innerText='Try saying the answer aloud, then open each question to check.';for(let row of rows){let d=document.createElement('details');d.innerHTML='<summary>'+row.cells[0].innerHTML+'</summary>'+row.cells[1].innerHTML;quiz.append(d)}
+</script></html>

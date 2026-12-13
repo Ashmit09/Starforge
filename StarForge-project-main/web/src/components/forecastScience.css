@@ -1,0 +1,27 @@
+.science-result {font-size:16px;line-height:1.55}
+.science-period {color:var(--muted);font:14px/1.7 var(--mono);margin:14px 0 0}
+.science-pair {display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center;padding:32px 0}
+.science-pair strong {display:block;font-size:clamp(66px,6.8vw,104px);line-height:1;letter-spacing:-.065em;color:var(--accent)}
+.inner .science-pair h2 {margin:14px 0 10px;font-size:clamp(22px,2vw,32px);line-height:1.2}
+.science-pair p,.science-math p,.science-note,.science-pair figcaption span {color:var(--muted)}
+.science-pair figcaption,.science-bar>div:first-child {display:flex;justify-content:space-between;align-items:baseline}
+.science-pair figcaption {font-size:21px;font-weight:600}
+.science-pair figcaption span {font-size:15px;font-weight:400}
+.science-bar {margin-top:20px;color:var(--ice)}
+.science-bar+.science-bar {color:var(--accent)}
+.science-bar b {font:500 19px var(--mono);color:white}
+.science-bar>div:last-child {margin-top:8px;background:#1a2538;border-radius:3px;overflow:hidden}
+.science-bar i {display:block;height:9px;background:currentColor}
+.science-result code,.science-math code {display:block;color:var(--ice);font:15px/1.65 var(--mono);margin:14px 0 8px}
+.science-pair code {margin-top:24px;color:#e8eef8;font-size:clamp(15px,1.24vw,20px)}
+.science-note {padding:0 0 24px}
+.science-more {border-top:1px solid var(--edge)}
+.inner .science-more>summary {list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:18px;padding:19px 0;color:#f4f6fa}
+.science-more>summary::after {content:'+';color:var(--accent);font:24px var(--mono)}
+.science-more[open]>summary::after {content:'−'}
+.science-more>summary:hover,.science-more>a {color:var(--accent)}
+.science-more[open] {padding-bottom:22px}
+.science-math {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:22px 5%;padding:12px 0 22px;line-height:1.6}
+.science-math h3 {font-size:19px;font-weight:600;margin-bottom:7px}
+.science-trace {grid-column:1/-1}
+@media(max-width:800px){.science-pair{grid-template-columns:1fr;gap:24px}}

@@ -1,3 +1,4 @@
+import {ForecastMath} from '../components/ForecastScience'
 import Study from '../components/Study'
 import { useApi, pct } from '../api'
 import { Card, Loading } from '../components/ui'
@@ -20,7 +21,7 @@ const SOURCES = [
   ['SWPC flare forecast archive 1998–2024', 'Zenodo 10.5281/zenodo.16620803', 'CC-BY-4.0'],
 ]
 
-export default function Method() {
+export default function Method({now}) {
   const model = useApi('/api/model')
   const imp = useApi('/api/importance')
   const skew = useApi('/api/skewcheck')
@@ -29,7 +30,7 @@ export default function Method() {
 
   return (
     <Study title="How the forecast works"
-      summary="HelioSentry estimates the chance that at least one M-class or stronger flare will peak in the next 24 hours."
+      overview={<><p className="study-intro">HelioSentry estimates the chance that at least one M-class or stronger flare will peak in the next 24 hours.</p><ForecastMath snapshot={now?.data}/></>}
       evidence={[
         ['Observe the Sun', 'Satellites measure solar X-rays. We combine these readings with recent flares and reports of sunspot groups.'],
         ['Estimate the likelihood', 'Two models look for patterns in decades of observations. We combine their estimates and adjust the probabilities using past outcomes.'],

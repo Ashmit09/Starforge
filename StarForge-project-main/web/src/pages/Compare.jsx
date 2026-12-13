@@ -1,3 +1,4 @@
+import ForecastScience from '../components/ForecastScience'
 import Study from '../components/Study'
 import { useMemo } from 'react'
 import { useApi, fmt, pct, utc } from '../api'
@@ -8,7 +9,7 @@ import Plot from '../components/Plot'
 export default function Compare() {
   const { data: c, error } = useApi('/api/compare', 60_000)
   const timeline = useMemo(() => {
-    if (!c) return null
+    if (!c?.daily?.t) return null
     const d = c.daily
     const ev = d.t.filter((_, i) => d.y[i] === 1)
     return [
@@ -19,6 +20,7 @@ export default function Compare() {
   }, [c])
   if (!c) return <Loading what="the NOAA comparison" error={error} />
   const s = c.summary
+  if (!timeline || !s?.HelioSentry || !s['NOAA SWPC'] || !s['HelioSentry (22:00 cut-off)']) return <ForecastScience comparison={s}/>
   const N = s['NOAA SWPC'], H = s.HelioSentry, Hs = s['HelioSentry (22:00 cut-off)']
   const snapshot = c.today
   const snapshotLabel = snapshot
@@ -28,15 +30,15 @@ export default function Compare() {
 
   return (
     <Study title="How do we compare with NOAA?"
-      summary={`We checked both forecasts on the same ${s.n_days} days in ${s.years.join('–')}. Each was scored against satellite observations.`}
+      overview={<ForecastScience comparison={s}/>}
       evidence={[
         ['Forecast accuracy', `HelioSentry’s average squared error was ${fmt(H.Brier)}. NOAA’s was ${fmt(N.Brier)}. Lower scores indicate more accurate probability estimates.`],
-        ['Timing matters', `HelioSentry can use later observations. With the same 22:00 UTC data cutoff as NOAA, its error was ${fmt(Hs.Brier)}.`],
+        ['Timing matters', `HelioSentry can use later observations. With the same 22:00 UTC data cutoff as NOAA, its error was ${fmt(Hs.Brier, 4)}.`],
         ['How to use both', 'Use the model to review readiness between daily forecasts. Check official NOAA warnings and relevant service advisories before changing operations.'],
       ]}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Brier · HelioSentry" value={fmt(H.Brier)} color="#ff8a3d" sub="lower is better" />
-        <Stat label="Brier · NOAA SWPC" value={fmt(N.Brier)} color="#5aa9ff" sub="same days, same labels" />
+        <Stat label="Brier · NOAA SWPC" value={fmt(N.Brier)} color="#5aa9ff" sub="same evaluation days" />
         <Stat label="TSS · HelioSentry / NOAA" value={`${fmt(H.TSS, 2)} / ${fmt(N.TSS, 2)}`} color="#f5c451" sub="same adaptive alert rule for both" />
         <Stat label="Latest snapshot" value={snapshot ? `${pct(snapshot.ours)} / ${pct(snapshot.noaa)}` : '–'} sub={snapshotLabel} />
       </div>
